@@ -262,6 +262,20 @@ try {
     console.log(`[PASS] Doherty die-level test (${tech}): ${w.dies.length} dies, yield ${(100 * w.counts[1] / total).toFixed(1)}%, bins ${JSON.stringify(w.counts)}`);
   });
 
+  // Verify advanced final test: modulated ACLR / EVM, VBW, ruggedness
+  const aMin = r => Math.min(r.lower, r.upper);
+  const simNom = simulateDohertyModulated({ signal: 'nr_tm31a', paprDb: 8, tech: 'ldmos', beta: 0.4, von: 0.4 });
+  const simLate = simulateDohertyModulated({ signal: 'nr_tm31a', paprDb: 8, tech: 'ldmos', beta: 0.4, von: 0.6 });
+  if (!(aMin(simNom.aclrDpd) > aMin(simNom.aclrNo) + 10)) throw new Error('Reference DPD should improve ACLR by >10 dB');
+  if (!(aMin(simNom.aclrDpd) >= 50 && simNom.evmDpd <= 3.5)) throw new Error('Nominal LDMOS die should pass ACLR/EVM with DPD');
+  if (!(aMin(simLate.aclrDpd) < 45)) throw new Error('Late peak turn-on should fail ACLR even with DPD');
+  const vbwAt = dhVbwImd(400, 400), vbwLow = dhVbwImd(1, 400);
+  if (!(vbwAt.upper > vbwLow.upper)) throw new Error('IMD3 should peak near the bias-network resonance');
+  const rugT = dhRuggedness(28, 0.1, 10, 'ldmos');
+  close(rugT.worst.vpk, 28 + 28 * 0.9 * (1 + 9 / 11), 1e-6, 'VSWR 10:1 worst-case Vds,peak');
+  ['nr_tm11', 'nr_tm31', 'nr_tm31a', 'wcdma_tm1'].forEach(sg => { state.dh_signal = sg; drawDohertySimulator(); });
+  console.log(`[PASS] Doherty advanced FT: ACLR noDPD ${aMin(simNom.aclrNo).toFixed(1)} dB, refDPD ${aMin(simNom.aclrDpd).toFixed(1)} dB, EVM ${simNom.evmDpd.toFixed(2)}%; late die ACLR ${aMin(simLate.aclrDpd).toFixed(1)} dB; VSWR10 Vpk ${rugT.worst.vpk.toFixed(1)} V`);
+
   console.log('\n[ALL FRONTEND 7-SESSION & 9-ADVANCED-FEATURE CHECKS PASSED]');
 } catch (e) {
   console.error('[FAIL] Frontend verification failed:', e);

@@ -98,6 +98,12 @@ const i18nData = {
     dhDieTitle: "所選晶粒當作峰值放大器：對 Doherty 的影響",
     dhLblCal: "成品測試做逐顆閘極偏壓校正 (Vgs / Idq calibration)",
     dhFtTitle: "成品測試 (FT) 結果：封裝後於 Doherty 測試治具量測",
+    dhAdvTitle: "進階成品測試：調變訊號 ACLR / EVM、視訊頻寬 VBW、耐受度 Ruggedness",
+    dhAdvSubtitle: "以所選晶粒（含是否做偏壓校正）實際跑時域模擬：OFDM 訊號 → CFR 削峰 → Doherty AM-AM / AM-PM → FFT 量 ACLR 與 EVM。",
+    dhLblVbw: "偏壓網路諧振 (VBW)",
+    dhLblIbw: "瞬時頻寬 IBW",
+    dhLblVswr: "負載失配 VSWR（全相位掃描）",
+    dhAdvNote: "⚠️ 模型假設：AM-PM 係數、殘餘記憶效應、偏壓網路 Q 值與 BVDSS 皆為示意值；ACLR / EVM 規格取自 3GPP TS 38.104 / TS 25.104（基地台系統級），PA 元件級目標另加 5 dB 餘裕（本頁假設）。",
     polarTitle: "天線極化物理與圓極化波束動畫 (Antenna Polarization & 3D Wave Simulator)",
     polarSubtitle: "空間正交天線與 90° 相位延遲激發空間旋轉螺旋電磁波 (RHCP/LHCP)，展示飛行器姿態翻滾下之極化不匹配消除",
     tabSpice: "💻 網表導出 (Export)",
@@ -350,6 +356,12 @@ const i18nData = {
     dhDieTitle: "Selected die used as the peaking amplifier: impact on the Doherty",
     dhLblCal: "Per-unit gate-bias calibration at final test (Vgs / Idq)",
     dhFtTitle: "Final test (FT) results: packaged part measured in a Doherty fixture",
+    dhAdvTitle: "Advanced final test: modulated ACLR / EVM, video bandwidth (VBW), ruggedness",
+    dhAdvSubtitle: "A time-domain simulation of the selected die (with or without bias calibration): OFDM signal → CFR → Doherty AM-AM / AM-PM → FFT for ACLR and EVM.",
+    dhLblVbw: "Bias-network resonance (VBW)",
+    dhLblIbw: "Instantaneous bandwidth IBW",
+    dhLblVswr: "Load mismatch VSWR (all phases)",
+    dhAdvNote: "⚠️ Model assumptions: AM-PM coefficient, residual memory, bias-network Q and BVDSS are illustrative. ACLR / EVM limits come from 3GPP TS 38.104 / TS 25.104 (base-station system level); the PA component target adds a 5 dB margin (assumed here).",
     polarTitle: "Antenna Polarization Physics & 3D Helical Wave Simulator",
     polarSubtitle: "Superposition of orthogonal Ex/Ey with 90° phase delay generating 3D circular polarization (RHCP/LHCP) and eliminating aircraft tilt mismatch",
     tabSpice: "💻 Netlist Export",
@@ -7707,7 +7719,12 @@ function drawDohertyTestPanel(m, p, zh) {
       (k < T.steps.length - 1 ? `<span class="self-center text-slate-600 text-xs">→</span>` : "")).join("");
   }
   const detailEl = document.getElementById("dhFlowDetail");
-  if (detailEl) detailEl.innerText = T.details[step];
+  if (detailEl) {
+    const tb = DH_STEP_TABLES[zh ? "zh" : "en"][step];
+    const head = tb.cols.map(c => `<th class="px-2 py-1 font-semibold text-slate-300 border-b border-slate-700 whitespace-nowrap">${c}</th>`).join("");
+    const body = tb.rows.map(r => `<tr class="border-b border-slate-800/70 align-top"><td class="px-2 py-1 text-violet-200 font-medium">${r[0]}</td><td class="px-2 py-1 text-slate-300">${r[1]}</td><td class="px-2 py-1 text-slate-400">${r[2]}</td></tr>`).join("");
+    detailEl.innerHTML = `<p class="mb-2 text-slate-300">${tb.intro}</p><div class="overflow-x-auto"><table class="w-full text-left border-collapse text-[11px]"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
 
   // ---- Wafer ----
   const w = getDohertyWafer(p.tech);
@@ -7841,6 +7858,8 @@ function drawDohertyTestPanel(m, p, zh) {
     dhCurve(ctx, vs, xMap, v => yMap(20 * Math.log10(dohertyDieResponse(v, m.beta, von).vl / v)), rejected ? "#f87171" : "#a78bfa", 2.5);
   }
 
+  const adv = drawDohertyAdvanced(m, p, zh, die, von, rejected);
+
   // ---- Final test table ----
   const ft = document.getElementById("dhFtTable");
   if (ft) {
@@ -7855,8 +7874,12 @@ function drawDohertyTestPanel(m, p, zh) {
         { r: T.rows.psat, lim: `≥ ${(psatNom - 0.5).toFixed(1)} dBm`, val: `${psatDie.toFixed(2)} dBm`, ok: psatDie >= psatNom - 0.5 },
         { r: T.rows.eff, lim: `≥ ${(effNom - 2).toFixed(1)} %`, val: `${effDie.toFixed(1)} %`, ok: effDie >= effNom - 2 },
         { r: T.rows.am, lim: "≤ 1.0 dB", val: `${dm.maxGainDevDb.toFixed(2)} dB`, ok: dm.maxGainDevDb <= 1.0 },
+        { r: zh ? ["ACLR（參考 DPD）", adv.sig.name] : ["ACLR (reference DPD)", adv.sig.name], lim: `≥ ${adv.pkgLimit} dB`, val: `${Math.min(adv.sim.aclrDpd.lower, adv.sim.aclrDpd.upper).toFixed(1)} dB`, ok: Math.min(adv.sim.aclrDpd.lower, adv.sim.aclrDpd.upper) >= adv.pkgLimit },
+        { r: zh ? ["EVM（參考 DPD）", adv.sig.mod] : ["EVM (reference DPD)", adv.sig.mod], lim: `≤ ${adv.sig.evmLimit} %`, val: `${adv.sim.evmDpd.toFixed(2)} %`, ok: adv.sim.evmDpd <= adv.sig.evmLimit },
+        { r: zh ? ["ACLR（無 DPD，僅記錄）", adv.sig.name] : ["ACLR (no DPD, info only)", adv.sig.name], lim: "—", val: `${Math.min(adv.sim.aclrNo.lower, adv.sim.aclrNo.upper).toFixed(1)} dB`, ok: null },
+        { r: zh ? ["視訊頻寬 VBW", "雙音音距掃描"] : ["Video bandwidth VBW", "Two-tone spacing sweep"], lim: `≥ 3 × IBW (${3 * adv.ibw} MHz)`, val: `${adv.vbw} MHz`, ok: adv.vbwOk },
         { r: T.rows.bias, lim: "—", val: cal ? `${T.calDone} (${dVth >= 0 ? "+" : ""}${(dVth * 1000).toFixed(0)} mV)` : T.calNone, ok: null },
-        { r: T.rows.rug, lim: "no degradation", val: T.hw, ok: null }
+        { r: zh ? ["耐受度 Ruggedness", `VSWR ${adv.vswr}:1 全相位`] : ["Ruggedness", `VSWR ${adv.vswr}:1, all phases`], lim: zh ? "測後無劣化" : "no degradation after stress", val: (zh ? "模型 Vds,peak " : "model Vds,peak ") + `${adv.rug.worst.vpk.toFixed(0)} V / BVDSS ${adv.rug.bv} V · ` + T.hw, ok: null }
       ];
       const head = T.cols.map(c => `<th class="px-2 py-1 font-semibold text-slate-300 border-b border-slate-700">${c}</th>`).join("");
       const body = rows.map(x => {
@@ -7897,6 +7920,561 @@ function initDohertyTestPanel() {
     const idx = w.dies.findIndex(d => d.i === i && d.j === j);
     if (idx >= 0) { state.dh_sel_die = idx; drawDohertySimulator(); }
   });
+  initDohertyAdvanced();
+}
+
+// ============================================================================
+// Tab 12 (cont.): detailed per-step test conditions + advanced final test
+// (modulated ACLR / EVM with and without reference DPD, VBW sweep, ruggedness)
+// ============================================================================
+const DH_STEP_TABLES = {
+  zh: [
+    {
+      intro: "ATE + 高電流探針卡，Kelvin (force / sense) 量測；大電流項目以脈衝 (µs–ms) 測量避免自熱。以室溫為主，部分流程加做高溫 (85–125 °C) 漏電測試。為何不在晶圓上做全功率 RF？數百瓦、低於 1 Ω 的負載與散熱都無法透過探針實現。",
+      cols: ["參數", "典型條件", "目的"],
+      rows: [
+        ["LDMOS VGS(th)", "VDS ≈ 10 V，小 ID（依閘寬比例）", "偏壓點；峰值管 (Class C) 導通點"],
+        ["LDMOS VGS(Q)", "VDS = 28 / 48 V，調到目標 IDq", "與成品測試偏壓校正相關"],
+        ["gfs 轉導", "ID ≈ IDq", "增益與電流能力"],
+        ["IDSS 汲極漏電", "VGS = 0，VDS ≥ 額定", "漏電路徑、早期崩潰"],
+        ["IGSS 閘極漏電", "VGS = ± 數 V，VDS = 0", "閘極氧化層完整性"],
+        ["BVDSS 崩潰電壓", "VGS = 0，小 ID", "汲極擺幅約 2×VDD；28 V 級典型 ≥ 65 V，50 V 級 ≥ 105 V"],
+        ["RDS(on)", "VGS ≈ 10 V，脈衝", "金屬、接觸、via 缺陷"],
+        ["GaN 夾止電壓 Vp", "ID ≈ 1 mA/mm", "GaN 的 Vth，同樣影響偏壓"],
+        ["GaN IDSS (飽和電流)", "VGS = 0 或略正", "磊晶 / 2DEG 品質"],
+        ["GaN 閘極正 / 反向漏電", "—", "Schottky 閘缺陷，早期失效指標"],
+        ["GaN 三端關態崩潰", "ID ≈ 1 mA/mm", "耐壓餘裕"],
+        ["GaN 動態 RDS(on)", "關態應力 (VGS < Vp，VDS 48–50 V) 後 µs 脈衝導通，與冷態比較", "電流崩塌 / 陷阱 → Psat、效率下降與 DPD 難以修正的長記憶效應"],
+        ["資料與篩選", "逐顆含 X/Y 座標記錄 (STDF) → 晶圓圖", "PAT (穩健 6σ, AEC-Q001 式)、GDBN、Z 軸 / 批次 PAT"]
+      ]
+    },
+    {
+      intro: "抽樣監控製程並建立模型，不做逐顆篩選。",
+      cols: ["量測", "條件", "結果用途"],
+      rows: [
+        ["S 參數", "GSG 探針，SOLT / LRRM / TRL 校正，open / short 去嵌", "fT：|h21| 以 -20 dB/dec 外插到 0 dB；fmax：Mason 單向增益 U"],
+        ["CV", "對偏壓掃描", "Cgs / Cds / Crss；Cds 決定輸出預匹配與 Doherty 頻寬"],
+        ["小單元 load-pull", "脈衝偏壓 + 脈衝 RF，約 1 mm 閘寬", "Pout / 效率 / 增益阻抗等高線，再等比放大到整顆晶粒"],
+        ["諧波 load-pull", "2f0、3f0 終端", "高效率模式設計（Class F / J 類）"],
+        ["模型萃取", "脈衝 IV + S 參數", "大訊號模型（如 GaN 的 ASM-HEMT 或廠商模型）"]
+      ]
+    },
+    {
+      intro: "切割、黏晶、打線與封裝；各段抽樣檢查。",
+      cols: ["步驟", "檢查", "原因"],
+      rows: [
+        ["晶圓薄化 / 切割", "AOI 光學目檢", "崩角、裂痕"],
+        ["黏晶（AuSn 共晶或燒結銀，貼到 Cu / CuW 法蘭）", "X-ray 檢查空洞", "熱點下方的空洞會提高 Rth、形成局部過熱"],
+        ["打線（同時是輸入 / 輸出預匹配的一部分）", "拉力 MIL-STD-883 method 2011、推力 method 2019（抽樣）", "線高 / 線長公差會改變預匹配"],
+        ["封裝（氣腔陶瓷或塑封）", "塑封：SAM 聲學掃描、MSL 等級 (J-STD-020)", "分層、濕敏"]
+      ]
+    },
+    {
+      intro: "封裝後放入已調好並鎖定的 Doherty 治具量測。下方表格與「進階成品測試」以所選晶粒模擬結果。",
+      cols: ["測試", "條件", "說明"],
+      rows: [
+        ["治具與校正", "參考 Doherty 電路鎖定；每班以 golden unit 做相關性；治具損耗去嵌；功率計校正", "量測一致性，漂移即重新校正"],
+        ["偏壓設定", "主放 VGS 調到目標 IDq；峰值管 VGS 設在主放下方固定偏移", "逐顆校正（VGS 值記錄或雷射標記，供客戶偏壓迴路使用）"],
+        ["增益 Gp / 汲極效率 ηD", "平均功率（例如 Psat − 8 dB）", "Doherty 關鍵規格"],
+        ["P3dB / 峰值功率", "脈衝 CW（例如 10–100 µs、10–20% 佔空比）", "峰值管延遲導通會在此出現"],
+        ["輸入回波損耗 IRL", "小訊號", "輸入匹配"],
+        ["ACLR / EVM", "3GPP 測試模型；無 DPD 與參考 DPD", "見下方進階面板"],
+        ["AM-AM / AM-PM", "功率掃描或調變訊號", "可 DPD 修正程度"],
+        ["視訊頻寬 VBW", "雙音，掃描音距找偏壓網路諧振", "限制 DPD 可修正的瞬時頻寬"],
+        ["耐受度 Ruggedness", "VSWR 10:1 全相位、額定 VDD、高輸出功率", "之後重測 DC / RF 確認無劣化"],
+        ["熱阻 Rth", "IR 熱像（開蓋）或電氣法 JESD51-14", "通道溫度 = Tcase + Rth × Pdiss → MTTF"]
+      ]
+    },
+    {
+      intro: "以抽樣批次做驗證，不是量產篩選。",
+      cols: ["測試", "標準", "重點"],
+      rows: [
+        ["HTRB 高溫反偏", "JESD22-A108", "高溫關態、高 VDS，常見 1000 h"],
+        ["HTGB 閘極偏壓", "JESD22-A108", "閘極氧化層 (LDMOS) / Schottky 閘 (GaN)"],
+        ["HTOL / RF 壽命", "JESD22-A108 或 RF burn-in", "高通道溫度下 RF 運作"],
+        ["溫度循環 TC", "JESD22-A104", "黏晶與打線疲勞"],
+        ["THB / HAST（塑封）", "JESD22-A101 / A110", "濕氣"],
+        ["ESD", "ANSI/ESDA/JEDEC JS-001 (HBM)、JS-002 (CDM)", "靜電耐受"],
+        ["LDMOS 熱載子 Idq 漂移", "偏壓下長時間量 Idq，外插到產品壽命（常見 20 年）", "基地台現場做溫度補償與 Idq 再校正"],
+        ["GaN 陷阱 / 閘極劣化", "多溫度加速壽命測試 + Arrhenius 外插", "MTTF 推估"]
+      ]
+    }
+  ],
+  en: [
+    {
+      intro: "ATE with a high-current probe card and Kelvin (force / sense) contacts; high-current tests are pulsed (µs–ms) to avoid self-heating. Mostly at room temperature; some flows add a hot leakage test (85–125 °C). Why no full-power RF on wafer? Hundreds of watts, a sub-1 Ω load and the heat cannot be handled through probes.",
+      cols: ["Parameter", "Typical condition", "Purpose"],
+      rows: [
+        ["LDMOS VGS(th)", "VDS ≈ 10 V, small ID scaled to gate width", "Bias point; peaking (Class C) turn-on point"],
+        ["LDMOS VGS(Q)", "VDS = 28 / 48 V, gate voltage for target IDq", "Correlates with final-test bias calibration"],
+        ["gfs transconductance", "ID ≈ IDq", "Gain and current capability"],
+        ["IDSS drain leakage", "VGS = 0, VDS ≥ rated", "Leakage paths, early breakdown"],
+        ["IGSS gate leakage", "VGS = ± several V, VDS = 0", "Gate-oxide integrity"],
+        ["BVDSS breakdown", "VGS = 0, small ID", "Drain swings to ~2×VDD; 28 V parts typically ≥ 65 V, 50 V parts ≥ 105 V"],
+        ["RDS(on)", "VGS ≈ 10 V, pulsed", "Metal, contact or via defects"],
+        ["GaN pinch-off Vp", "ID ≈ 1 mA/mm", "GaN's equivalent of Vth, same bias sensitivity"],
+        ["GaN IDSS (saturated current)", "VGS = 0 or slightly positive", "Epitaxy / 2DEG quality"],
+        ["GaN forward / reverse gate leakage", "—", "Schottky gate defects, early-failure indicator"],
+        ["GaN three-terminal off-state breakdown", "ID ≈ 1 mA/mm", "Voltage margin"],
+        ["GaN dynamic RDS(on)", "Off-state stress (VGS < Vp, VDS 48–50 V), then µs pulse on, compared with a cold reference", "Current collapse / trapping → lower Psat and efficiency, long-term memory that DPD struggles with"],
+        ["Data and screening", "Per-die log with X/Y (STDF) → wafer map", "PAT (robust 6σ, AEC-Q001 style), GDBN, Z-axis / lot-level PAT"]
+      ]
+    },
+    {
+      intro: "Samples the process and builds models; not a per-die screen.",
+      cols: ["Measurement", "Condition", "Used for"],
+      rows: [
+        ["S-parameters", "GSG probes, SOLT / LRRM / TRL calibration, open / short de-embedding", "fT: |h21| extrapolated at -20 dB/dec to 0 dB; fmax: Mason's unilateral gain U"],
+        ["CV", "Swept against bias", "Cgs / Cds / Crss; Cds sets the output pre-match and Doherty bandwidth"],
+        ["Small-cell load-pull", "Pulsed bias + pulsed RF, ~1 mm gate width", "Pout / efficiency / gain contours, scaled up to the full die"],
+        ["Harmonic load-pull", "2f0, 3f0 terminations", "High-efficiency modes (Class F / J family)"],
+        ["Model extraction", "Pulsed IV + S-parameters", "Large-signal models (e.g. ASM-HEMT for GaN, or vendor models)"]
+      ]
+    },
+    {
+      intro: "Sawing, die attach, wire bonding and packaging, with sample checks at each stage.",
+      cols: ["Step", "Check", "Why"],
+      rows: [
+        ["Wafer thinning / saw", "AOI visual inspection", "Chipping, cracks"],
+        ["Die attach (AuSn eutectic or sintered Ag onto a Cu / CuW flange)", "X-ray for voids", "Voids under hot fingers raise Rth and create hot spots"],
+        ["Wire bonding (also part of the input / output pre-match)", "Wire pull MIL-STD-883 method 2011, die shear method 2019 (sampled)", "Bond-wire height / length tolerance shifts the pre-match"],
+        ["Package (air-cavity ceramic or overmolded plastic)", "Plastic: acoustic microscopy (SAM), MSL rating (J-STD-020)", "Delamination, moisture sensitivity"]
+      ]
+    },
+    {
+      intro: "The packaged part is measured in a tuned, locked Doherty fixture. The table below and the advanced panel simulate the selected die.",
+      cols: ["Test", "Condition", "Notes"],
+      rows: [
+        ["Fixture & calibration", "Locked reference Doherty circuit; golden units each shift for correlation; fixture loss de-embedded; power-meter calibration", "Measurement consistency; drift triggers recalibration"],
+        ["Bias setup", "Main VGS set for target IDq; peaking VGS at a fixed offset below main", "Per-unit calibration (VGS values logged or laser-marked for the customer's bias loop)"],
+        ["Gain Gp / drain efficiency ηD", "At average power (e.g. Psat − 8 dB)", "The key Doherty specs"],
+        ["P3dB / peak power", "Pulsed CW (e.g. 10–100 µs, 10–20% duty)", "Late peaking turn-on shows up here"],
+        ["Input return loss IRL", "Small signal", "Input match"],
+        ["ACLR / EVM", "3GPP test models; without DPD and with a reference DPD", "See the advanced panel below"],
+        ["AM-AM / AM-PM", "Power sweep or modulated signal", "How easily DPD can correct the part"],
+        ["Video bandwidth VBW", "Two-tone, sweep the spacing to find the bias-network resonance", "Limits the instantaneous bandwidth DPD can correct"],
+        ["Ruggedness", "VSWR 10:1 all phases, rated VDD, high output power", "Retest DC / RF afterwards to confirm no degradation"],
+        ["Thermal resistance Rth", "IR thermography (de-lidded) or electrical method JESD51-14", "Channel temp = Tcase + Rth × Pdiss → MTTF"]
+      ]
+    },
+    {
+      intro: "Run on sample lots for qualification, not as a production screen.",
+      cols: ["Test", "Standard", "Focus"],
+      rows: [
+        ["HTRB high-temperature reverse bias", "JESD22-A108", "Off-state at high VDS and temperature, typically 1000 h"],
+        ["HTGB gate bias", "JESD22-A108", "Gate oxide (LDMOS) / Schottky gate (GaN)"],
+        ["HTOL / RF life", "JESD22-A108 or RF burn-in", "RF operation at elevated channel temperature"],
+        ["Temperature cycling", "JESD22-A104", "Die-attach and wire-bond fatigue"],
+        ["THB / HAST (plastic)", "JESD22-A101 / A110", "Moisture"],
+        ["ESD", "ANSI/ESDA/JEDEC JS-001 (HBM), JS-002 (CDM)", "Electrostatic robustness"],
+        ["LDMOS hot-carrier IDq drift", "IDq measured over time under bias, extrapolated to product life (often 20 years)", "Radios apply temperature compensation and field IDq recalibration"],
+        ["GaN trapping / gate degradation", "Multi-temperature accelerated life tests + Arrhenius extrapolation", "MTTF estimate"]
+      ]
+    }
+  ]
+};
+
+const DH_SIGNALS = {
+  nr_tm11: { name: "NR-FR1-TM1.1", mod: "QPSK", bits: 2, bwMhz: 100, usedFrac: 0.983, evmLimit: 17.5, aclrLimit: 45, spec: "TS 38.141-1 / 38.104" },
+  nr_tm31: { name: "NR-FR1-TM3.1", mod: "64QAM", bits: 6, bwMhz: 100, usedFrac: 0.983, evmLimit: 8.0, aclrLimit: 45, spec: "TS 38.141-1 / 38.104" },
+  nr_tm31a: { name: "NR-FR1-TM3.1a", mod: "256QAM", bits: 8, bwMhz: 100, usedFrac: 0.983, evmLimit: 3.5, aclrLimit: 45, spec: "TS 38.141-1 / 38.104" },
+  wcdma_tm1: { name: "W-CDMA Test Model 1, 64 DPCH", mod: "QPSK (spread)", bits: 2, bwMhz: 5, usedFrac: 0.768, evmLimit: 17.5, aclrLimit: 45, spec: "TS 25.141 / 25.104" }
+};
+
+// Assumed, illustrative device non-idealities for the modulated-signal model
+const DH_ADV_TECH = {
+  ldmos: { ampmDeg: 12, memory: 0.003, bvdss: { 28: 65, 32: 65, 48: 105, 50: 105 }, avalanche: true },
+  gan: { ampmDeg: 8, memory: 0.006, bvdss: { 28: 100, 32: 100, 48: 150, 50: 150 }, avalanche: false }
+};
+
+function dhFft(re, im, inverse) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = (inverse ? 2 : -2) * Math.PI / len;
+    const wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k, b = a + len / 2;
+        const tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti;
+        re[a] += tr; im[a] += ti;
+        const ncr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = ncr;
+      }
+    }
+  }
+  if (inverse) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+}
+
+function dhAmPmDeg(v, von, ampmDeg) {
+  if (v <= von || von >= 1) return 0;
+  return ampmDeg * Math.pow(Math.min(1, (v - von) / (1 - von)), 1.5);
+}
+
+// Modulated-signal ACLR / EVM simulation for one die (time domain, periodic OFDM symbols)
+function simulateDohertyModulated(cfg) {
+  const N = 2048, chBins = Math.round(N / 5);
+  const sig = DH_SIGNALS[cfg.signal] || DH_SIGNALS.nr_tm11;
+  const K = Math.round(chBins * sig.usedFrac);
+  const kLo = -Math.floor(K / 2), kHi = kLo + K - 1;
+  const binIdx = k => (k + N) % N;
+  const A = Math.pow(10, cfg.paprDb / 20);
+  const tech = DH_ADV_TECH[cfg.tech] || DH_ADV_TECH.ldmos;
+  const rnd = dhMulberry32(4242);
+  const M = 1 << (sig.bits / 2);
+  const level = () => (2 * Math.floor(rnd() * M) - (M - 1));
+  const norm = Math.sqrt((2 * (M * M - 1)) / 3);
+
+  // AM-AM inverse table for the static reference DPD
+  const G = 512, tabV = [], tabL = [];
+  for (let g = 0; g <= G; g++) { const v = g / G; tabV.push(v); tabL.push(dohertyDieResponse(v, cfg.beta, cfg.von).vl); }
+  const invAm = t => {
+    if (t >= tabL[G]) return 1;
+    let lo = 0, hi = G;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (tabL[mid] >= t) hi = mid; else lo = mid; }
+    const d = tabL[hi] - tabL[lo];
+    return d > 1e-12 ? tabV[lo] + (t - tabL[lo]) / d * (tabV[hi] - tabV[lo]) : tabV[hi];
+  };
+
+  const psdIn = new Float64Array(N), psdNo = new Float64Array(N), psdDpd = new Float64Array(N);
+  const evmAcc = { no: [0, 0], dpd: [0, 0] };
+  const S = 4;
+  for (let s = 0; s < S; s++) {
+    const Xr = new Float64Array(N), Xi = new Float64Array(N);
+    for (let k = kLo; k <= kHi; k++) { if (k === 0) continue; Xr[binIdx(k)] = level() / norm; Xi[binIdx(k)] = level() / norm; }
+    const symR = Float64Array.from(Xr), symI = Float64Array.from(Xi);
+    const xr = Float64Array.from(Xr), xi = Float64Array.from(Xi);
+    dhFft(xr, xi, true);
+    let pw = 0;
+    for (let n = 0; n < N; n++) pw += xr[n] * xr[n] + xi[n] * xi[n];
+    const sc = 1 / Math.sqrt(pw / N);
+    for (let n = 0; n < N; n++) { xr[n] *= sc; xi[n] *= sc; }
+    // CFR: iterative clip-and-filter to the target PAPR
+    for (let it = 0; it < 3; it++) {
+      for (let n = 0; n < N; n++) {
+        const a = Math.hypot(xr[n], xi[n]);
+        if (a > A) { xr[n] *= A / a; xi[n] *= A / a; }
+      }
+      dhFft(xr, xi, false);
+      for (let k = 0; k < N; k++) {
+        const kk = k < N / 2 ? k : k - N;
+        if (kk < kLo || kk > kHi) { xr[k] = 0; xi[k] = 0; }
+      }
+      dhFft(xr, xi, true);
+    }
+    const run = (useDpd, outR, outI) => {
+      let prevP = 0;
+      for (let n = 0; n < N; n++) {
+        const a = Math.hypot(xr[n], xi[n]);
+        const ph = Math.atan2(xi[n], xr[n]);
+        let v = a / A, phIn = ph;
+        if (useDpd) {
+          v = invAm(Math.min(v, 1));
+          phIn = ph - dhAmPmDeg(v, cfg.von, tech.ampmDeg) * Math.PI / 180;
+        }
+        v = Math.min(v, 1);
+        const vl = dohertyDieResponse(v, cfg.beta, cfg.von).vl;
+        const phOut = phIn + dhAmPmDeg(v, cfg.von, tech.ampmDeg) * Math.PI / 180;
+        const pNow = vl * vl;
+        const mem = 1 + tech.memory * (prevP - pNow) / Math.max(1e-9, 1 / (A * A));
+        prevP = pNow;
+        outR[n] = A * vl * mem * Math.cos(phOut);
+        outI[n] = A * vl * mem * Math.sin(phOut);
+      }
+    };
+    const yNoR = new Float64Array(N), yNoI = new Float64Array(N), yDR = new Float64Array(N), yDI = new Float64Array(N);
+    run(false, yNoR, yNoI);
+    run(true, yDR, yDI);
+    const inR = Float64Array.from(xr), inI = Float64Array.from(xi);
+    [[inR, inI, psdIn, null], [yNoR, yNoI, psdNo, "no"], [yDR, yDI, psdDpd, "dpd"]].forEach(([r, i, psd, key]) => {
+      dhFft(r, i, false);
+      for (let k = 0; k < N; k++) psd[k] += r[k] * r[k] + i[k] * i[k];
+      if (key) {
+        // Least-squares complex gain on used subcarriers, then EVM vs the ideal symbols
+        let nr = 0, ni = 0, den = 0;
+        for (let k = kLo; k <= kHi; k++) {
+          if (k === 0) continue;
+          const b = binIdx(k);
+          nr += r[b] * symR[b] + i[b] * symI[b];
+          ni += i[b] * symR[b] - r[b] * symI[b];
+          den += symR[b] * symR[b] + symI[b] * symI[b];
+        }
+        const gr = nr / den, gi = ni / den;
+        for (let k = kLo; k <= kHi; k++) {
+          if (k === 0) continue;
+          const b = binIdx(k);
+          const er = r[b] - (gr * symR[b] - gi * symI[b]);
+          const ei = i[b] - (gr * symI[b] + gi * symR[b]);
+          evmAcc[key][0] += er * er + ei * ei;
+          evmAcc[key][1] += (gr * gr + gi * gi) * (symR[b] * symR[b] + symI[b] * symI[b]);
+        }
+      }
+    });
+  }
+  const bandPower = (psd, center) => {
+    let pw = 0;
+    for (let k = kLo; k <= kHi; k++) pw += psd[binIdx(k + center)];
+    return pw;
+  };
+  const aclr = psd => {
+    const main = bandPower(psd, 0);
+    return {
+      lower: Math.min(99, 10 * Math.log10(main / Math.max(1e-30, bandPower(psd, -chBins)))),
+      upper: Math.min(99, 10 * Math.log10(main / Math.max(1e-30, bandPower(psd, chBins))))
+    };
+  };
+  return {
+    N, chBins, kLo, kHi, sig, psdIn, psdNo, psdDpd,
+    aclrIn: aclr(psdIn), aclrNo: aclr(psdNo), aclrDpd: aclr(psdDpd),
+    evmNo: 100 * Math.sqrt(evmAcc.no[0] / evmAcc.no[1]),
+    evmDpd: 100 * Math.sqrt(evmAcc.dpd[0] / evmAcc.dpd[1])
+  };
+}
+
+function getDohertyModulatedSim(cfg) {
+  const key = JSON.stringify(cfg);
+  if (!state._dhModSim || state._dhModSim.key !== key) {
+    state._dhModSim = { key, res: simulateDohertyModulated(cfg) };
+  }
+  return state._dhModSim.res;
+}
+
+// Two-tone IMD3 vs tone spacing with a 2nd-order drain bias-network resonance
+function dhVbwImd(spacingMhz, fresMhz) {
+  const Q = 4, a = 1.6, theta = Math.PI / 3, base = -32;
+  const x = spacingMhz / fresMhz;
+  const dr = 1 - x * x, di = x / Q;
+  const den = dr * dr + di * di;
+  const hr = (di * di) / den, hi = (di * dr) / den;
+  const mag = sgn => {
+    const cr = Math.cos(sgn * theta), ci = Math.sin(sgn * theta);
+    const zr = 1 + a * (hr * cr - hi * ci), zi = a * (hr * ci + hi * cr);
+    return base + 20 * Math.log10(Math.hypot(zr, zi));
+  };
+  return { lower: mag(-1), upper: mag(1) };
+}
+
+function dhRuggedness(vdd, knee, vswr, techKey) {
+  const g = (vswr - 1) / (vswr + 1);
+  const vs = vdd * (1 - knee);
+  const pts = [];
+  for (let d = 0; d <= 360; d += 2) {
+    const ph = d * Math.PI / 180;
+    const vFac = Math.hypot(1 + g * Math.cos(ph), g * Math.sin(ph));
+    const iFac = Math.hypot(1 - g * Math.cos(ph), g * Math.sin(ph));
+    pts.push({ d, vpk: vdd + vs * vFac, iFac });
+  }
+  const worst = pts.reduce((m, p) => (p.vpk > m.vpk ? p : m), pts[0]);
+  const tech = DH_ADV_TECH[techKey] || DH_ADV_TECH.ldmos;
+  const bv = tech.bvdss[vdd] || (techKey === "gan" ? 150 : 105);
+  return { g, pts, worst, bv, avalanche: tech.avalanche };
+}
+
+function drawDohertyAdvanced(m, p, zh, die, von, rejected) {
+  const sigKey = state.dh_signal || "nr_tm11";
+  const sig = DH_SIGNALS[sigKey];
+  const vbw = typeof state.dh_vbw === "number" ? state.dh_vbw : 400;
+  const ibw = typeof state.dh_ibw === "number" ? state.dh_ibw : 100;
+  const vswr = typeof state.dh_vswr === "number" ? state.dh_vswr : 10;
+  const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.innerText = t; };
+  const syncVal = (id, v) => { const el = document.getElementById(id); if (el && String(el.value) !== String(v)) el.value = v; };
+  syncVal("selDhSignal", sigKey); syncVal("sliderDhVbw", vbw); syncVal("sliderDhIbw", ibw); syncVal("selDhVswr", vswr);
+  setTxt("lblDhVbw", `${vbw} MHz`);
+  setTxt("lblDhIbw", `${ibw} MHz`);
+
+  const sim = getDohertyModulatedSim({ signal: sigKey, paprDb: Math.round(p.papr * 10) / 10, tech: p.tech, beta: Math.round(m.beta * 1e4) / 1e4, von: Math.round(von * 1e4) / 1e4 });
+  const aclrMin = r => Math.min(r.lower, r.upper);
+  const pkgLimit = sig.aclrLimit + 5;
+
+  // ---- Spectrum canvas ----
+  const cv = document.getElementById("dhAclrCanvas");
+  if (cv) {
+    const ctx = cv.getContext("2d");
+    const W = cv.width, H = cv.height, pad = { l: 40, r: 10, t: 22, b: 30 };
+    const fSpan = 2.5;
+    const xMap = f => pad.l + (f + fSpan) / (2 * fSpan) * (W - pad.l - pad.r);
+    const yLo = -80, yHi = 5;
+    const yMap = y => H - pad.b - ((Math.max(yLo, Math.min(yHi, y)) - yLo) / (yHi - yLo)) * (H - pad.t - pad.b);
+    dhPlotFrame(ctx, W, H, pad, zh ? `頻率偏移 (× 通道頻寬 ${sig.bwMhz} MHz)` : `Frequency offset (× channel BW ${sig.bwMhz} MHz)`, "dB",
+      [-2, -1, 0, 1, 2], [-80, -60, -40, -20, 0], xMap, yMap);
+    ctx.fillStyle = "#cbd5e1"; ctx.textAlign = "left"; ctx.font = "bold 10px system-ui, sans-serif";
+    ctx.fillText(zh ? `輸出頻譜：${sig.name}，PAPR ${p.papr.toFixed(1)} dB（CFR 後）` : `Output spectrum: ${sig.name}, PAPR ${p.papr.toFixed(1)} dB after CFR`, pad.l, 13);
+    // adjacent-channel windows
+    [-1, 1].forEach(c => {
+      ctx.fillStyle = "rgba(167,139,250,0.08)";
+      const x0 = xMap(c - sig.usedFrac / 2), x1 = xMap(c + sig.usedFrac / 2);
+      ctx.fillRect(x0, pad.t, x1 - x0, H - pad.t - pad.b);
+    });
+    const N = sim.N, ch = sim.chBins;
+    const ref = (() => { let mx = 0; for (let k = 0; k < N; k++) mx = Math.max(mx, sim.psdIn[k]); return mx; })();
+    const plotPsd = (psd, color, width) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+      let started = false;
+      const smooth = 9;
+      for (let kk = -Math.floor(fSpan * ch); kk <= Math.floor(fSpan * ch); kk += 3) {
+        let acc = 0;
+        for (let s = -smooth; s <= smooth; s++) acc += psd[((kk + s) % N + N) % N];
+        const y = 10 * Math.log10(Math.max(1e-30, acc / (2 * smooth + 1)) / ref);
+        const X = xMap(kk / ch), Y = yMap(y);
+        if (!started) { ctx.moveTo(X, Y); started = true; } else ctx.lineTo(X, Y);
+      }
+      ctx.stroke();
+    };
+    plotPsd(sim.psdIn, "#64748b", 1.2);
+    plotPsd(sim.psdNo, "#f87171", 1.6);
+    plotPsd(sim.psdDpd, "#34d399", 1.8);
+    // limit marker (relative to in-band PSD)
+    ctx.strokeStyle = "rgba(251,191,36,0.8)"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1;
+    [-1, 1].forEach(c => {
+      const y = yMap(-sig.aclrLimit);
+      ctx.beginPath(); ctx.moveTo(xMap(c - sig.usedFrac / 2), y); ctx.lineTo(xMap(c + sig.usedFrac / 2), y); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    dhLegend(ctx, [
+      { color: "#64748b", label: zh ? "PA 輸入（CFR 後）" : "PA input (after CFR)" },
+      { color: "#f87171", label: zh ? `無 DPD：ACLR ${aclrMin(sim.aclrNo).toFixed(1)} dB` : `No DPD: ACLR ${aclrMin(sim.aclrNo).toFixed(1)} dB` },
+      { color: "#34d399", label: zh ? `參考 DPD：ACLR ${aclrMin(sim.aclrDpd).toFixed(1)} dB` : `Ref. DPD: ACLR ${aclrMin(sim.aclrDpd).toFixed(1)} dB` },
+      { color: "rgba(251,191,36,0.8)", dash: [4, 3], label: zh ? `${sig.aclrLimit} dB 系統規格` : `${sig.aclrLimit} dB system limit` }
+    ], W - pad.r - 170, pad.t + 12);
+  }
+
+  // ---- Signal info ----
+  const info = document.getElementById("dhSignalInfo");
+  if (info) {
+    const row = (k, v, cls) => `<div class="flex justify-between gap-2"><span class="text-slate-400">${k}</span><span class="font-mono ${cls || "text-slate-200"}">${v}</span></div>`;
+    const ok = (val, lim, higherBetter) => (higherBetter ? val >= lim : val <= lim) ? "text-emerald-300" : "text-rose-300";
+    info.innerHTML =
+      `<div class="font-bold text-violet-200">${sig.name}</div>` +
+      row(zh ? "調變" : "Modulation", sig.mod) +
+      row(zh ? "通道頻寬" : "Channel BW", `${sig.bwMhz} MHz`) +
+      row(zh ? "規範" : "Spec", sig.spec) +
+      row(zh ? "EVM 規格" : "EVM limit", `≤ ${sig.evmLimit}%`) +
+      row(zh ? "ACLR 規格 (系統)" : "ACLR limit (system)", `≥ ${sig.aclrLimit} dB`) +
+      `<div class="border-t border-slate-800 my-1"></div>` +
+      row(zh ? "ACLR 無 DPD (下/上)" : "ACLR no DPD (L/U)", `${sim.aclrNo.lower.toFixed(1)} / ${sim.aclrNo.upper.toFixed(1)} dB`, ok(aclrMin(sim.aclrNo), pkgLimit, true)) +
+      row(zh ? "ACLR 參考 DPD (下/上)" : "ACLR ref. DPD (L/U)", `${sim.aclrDpd.lower.toFixed(1)} / ${sim.aclrDpd.upper.toFixed(1)} dB`, ok(aclrMin(sim.aclrDpd), pkgLimit, true)) +
+      row(zh ? "EVM 無 DPD" : "EVM no DPD", `${sim.evmNo.toFixed(2)} %`, ok(sim.evmNo, sig.evmLimit, false)) +
+      row(zh ? "EVM 參考 DPD" : "EVM ref. DPD", `${sim.evmDpd.toFixed(2)} %`, ok(sim.evmDpd, sig.evmLimit, false)) +
+      row(zh ? "CFR 後輸入 ACLR" : "Input ACLR after CFR", aclrMin(sim.aclrIn) >= 99 ? "> 99 dB" : `${aclrMin(sim.aclrIn).toFixed(1)} dB`, "text-slate-400") +
+      `<div class="text-[10px] text-slate-500 pt-1">${zh
+        ? "參考 DPD = 理想靜態 AM-AM / AM-PM 反函數；剩餘誤差來自飽和削波與記憶效應（GaN 陷阱較大）。W-CDMA 以同頻寬的雜訊狀訊號近似。"
+        : "Reference DPD = ideal static AM-AM / AM-PM inverse; the residual comes from clipping at saturation and memory effects (larger for GaN trapping). W-CDMA is approximated by a noise-like signal of the same bandwidth."}</div>`;
+  }
+
+  // ---- VBW canvas ----
+  const vc = document.getElementById("dhVbwCanvas");
+  if (vc) {
+    const ctx = vc.getContext("2d");
+    const W = vc.width, H = vc.height, pad = { l: 40, r: 10, t: 22, b: 30 };
+    const lx = f => Math.log10(f);
+    const xMap = f => pad.l + (lx(f) - 0) / 3 * (W - pad.l - pad.r);
+    const yLo = -50, yHi = -10;
+    const yMap = y => H - pad.b - ((Math.max(yLo, Math.min(yHi, y)) - yLo) / (yHi - yLo)) * (H - pad.t - pad.b);
+    dhPlotFrame(ctx, W, H, pad, zh ? "雙音音距 (MHz, 對數)" : "Two-tone spacing (MHz, log)", "IMD3 dBc", [1, 10, 100, 1000], [-50, -40, -30, -20, -10], xMap, yMap);
+    ctx.fillStyle = "#cbd5e1"; ctx.textAlign = "left"; ctx.font = "bold 10px system-ui, sans-serif";
+    ctx.fillText(zh ? "VBW：IMD3 上 / 下邊帶 vs 音距" : "VBW: IMD3 upper / lower vs tone spacing", pad.l, 13);
+    const fs = [];
+    for (let e = 0; e <= 3.0001; e += 0.01) fs.push(Math.pow(10, e));
+    dhCurve(ctx, fs, xMap, f => yMap(dhVbwImd(f, vbw).lower), "#38bdf8", 2);
+    dhCurve(ctx, fs, xMap, f => yMap(dhVbwImd(f, vbw).upper), "#f472b6", 2);
+    ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "#fb923c"; ctx.beginPath(); ctx.moveTo(xMap(ibw), pad.t); ctx.lineTo(xMap(ibw), H - pad.b); ctx.stroke();
+    ctx.strokeStyle = "#a78bfa"; ctx.beginPath(); ctx.moveTo(xMap(vbw), pad.t); ctx.lineTo(xMap(vbw), H - pad.b); ctx.stroke();
+    ctx.setLineDash([]);
+    dhLegend(ctx, [
+      { color: "#38bdf8", label: zh ? "IMD3 下邊帶" : "IMD3 lower" },
+      { color: "#f472b6", label: zh ? "IMD3 上邊帶" : "IMD3 upper" },
+      { color: "#fb923c", dash: [3, 3], label: `IBW ${ibw} MHz` },
+      { color: "#a78bfa", dash: [3, 3], label: `${zh ? "諧振" : "resonance"} ${vbw} MHz` }
+    ], pad.l + 6, pad.t + 12);
+  }
+  const vbwOk = vbw >= 3 * ibw;
+  const vbwEl = document.getElementById("dhVbwVerdict");
+  if (vbwEl) {
+    const imdAt = dhVbwImd(ibw, vbw);
+    const asym = Math.abs(imdAt.upper - imdAt.lower);
+    vbwEl.innerHTML = (vbwOk ? "✅ " : "⚠️ ") + (zh
+      ? `諧振 / IBW = ${(vbw / ibw).toFixed(1)}×（本模型以 ≥ 3× 為準）；在 IBW 處 IMD3 上下不對稱 ${asym.toFixed(1)} dB。不對稱與記憶效應會讓 DPD 難以收斂，因此基地台元件會盡量把偏壓網路諧振推高（低電感饋線、封裝內大電容）。`
+      : `Resonance / IBW = ${(vbw / ibw).toFixed(1)}× (this model uses ≥ 3× as the rule); IMD3 asymmetry at the IBW is ${asym.toFixed(1)} dB. Asymmetry and memory make DPD harder to converge, so base-station parts push the bias-network resonance up (low-inductance feeds, large in-package capacitors).`);
+    vbwEl.className = "text-[10px] " + (vbwOk ? "text-emerald-300" : "text-amber-300");
+  }
+
+  // ---- Ruggedness canvas ----
+  const rug = dhRuggedness(p.vdd, m.tech.knee, vswr, p.tech);
+  const rc = document.getElementById("dhRugCanvas");
+  if (rc) {
+    const ctx = rc.getContext("2d");
+    const W = rc.width, H = rc.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, W, H);
+    // polar (Smith-plane) view
+    const cx = 95, cy = 105, R = 78;
+    ctx.strokeStyle = "rgba(148,163,184,0.4)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
+    const vMin = Math.min(...rug.pts.map(q => q.vpk)), vMax = Math.max(...rug.pts.map(q => q.vpk));
+    rug.pts.forEach(q => {
+      const t = (q.vpk - vMin) / Math.max(1e-9, vMax - vMin);
+      ctx.fillStyle = q.vpk > rug.bv ? "#f87171" : `hsl(${140 - t * 100}, 70%, 55%)`;
+      const ph = q.d * Math.PI / 180;
+      ctx.beginPath(); ctx.arc(cx + R * rug.g * Math.cos(ph), cy - R * rug.g * Math.sin(ph), 2.4, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = "#94a3b8"; ctx.font = "9px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(`|Γ| = ${rug.g.toFixed(3)} (VSWR ${vswr}:1)`, cx, H - 6);
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 10px system-ui, sans-serif";
+    ctx.fillText(zh ? "負載平面 Γ" : "Load plane Γ", cx, 13);
+    // Vds,peak vs phase
+    const pad = { l: 215, r: 10, t: 22, b: 30 };
+    const yHi = Math.max(rug.bv, vMax) * 1.1;
+    const xMap = d => pad.l + d / 360 * (W - pad.l - pad.r);
+    const yMap = y => H - pad.b - (y / yHi) * (H - pad.t - pad.b);
+    ctx.strokeStyle = "rgba(148,163,184,0.5)"; ctx.strokeRect(pad.l, pad.t, W - pad.l - pad.r, H - pad.t - pad.b);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "9px system-ui, sans-serif";
+    [0, 90, 180, 270, 360].forEach(d => { ctx.textAlign = "center"; ctx.fillText(`${d}°`, xMap(d), H - pad.b + 11); });
+    ctx.textAlign = "center"; ctx.fillText(zh ? "反射相位" : "Reflection phase", pad.l + (W - pad.l - pad.r) / 2, H - 4);
+    ctx.textAlign = "left"; ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 10px system-ui, sans-serif";
+    ctx.fillText(zh ? "汲極峰值電壓 Vds,peak (V)" : "Peak drain voltage Vds,peak (V)", pad.l, 13);
+    ctx.strokeStyle = "#f87171"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, yMap(rug.bv)); ctx.lineTo(W - pad.r, yMap(rug.bv)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#f87171"; ctx.font = "9px system-ui, sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(`BVDSS ≈ ${rug.bv} V`, W - pad.r - 3, yMap(rug.bv) - 3);
+    ctx.strokeStyle = "#a78bfa"; ctx.lineWidth = 2; ctx.beginPath();
+    rug.pts.forEach((q, k) => { const X = xMap(q.d), Y = yMap(q.vpk); if (k === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y); });
+    ctx.stroke();
+    ctx.fillStyle = "#94a3b8"; ctx.textAlign = "right";
+    [0, Math.round(yHi / 2), Math.round(yHi)].forEach(v => ctx.fillText(String(v), pad.l - 3, yMap(v) + 3));
+  }
+  const rugEl = document.getElementById("dhRugVerdict");
+  const rugOver = rug.worst.vpk > rug.bv;
+  if (rugEl) {
+    const base = zh
+      ? `最差相位 ${rug.worst.d}°：Vds,peak ≈ ${rug.worst.vpk.toFixed(0)} V（匹配時 ${(p.vdd * (2 - m.tech.knee)).toFixed(0)} V），BVDSS ≈ ${rug.bv} V（假設值）。`
+      : `Worst phase ${rug.worst.d}°: Vds,peak ≈ ${rug.worst.vpk.toFixed(0)} V (matched: ${(p.vdd * (2 - m.tech.knee)).toFixed(0)} V), BVDSS ≈ ${rug.bv} V (assumed).`;
+    let tail;
+    if (!rugOver) tail = zh ? " ✅ 在崩潰電壓以下。" : " ✅ Below breakdown.";
+    else if (rug.avalanche) tail = zh ? " ⚠️ 超過 BVDSS：LDMOS 依靠設計的雪崩耐受度 (avalanche ruggedness) 存活，實際上元件壓縮也會限制擺幅。" : " ⚠️ Exceeds BVDSS: LDMOS survives on designed-in avalanche ruggedness; in practice device compression also limits the swing.";
+    else tail = zh ? " ⚠️ 超過崩潰電壓：GaN HEMT 沒有雪崩能力，必須靠電路設計與系統保護（VSWR 偵測降功率）避免。" : " ⚠️ Exceeds breakdown: GaN HEMTs have no avalanche capability, so circuit design and system protection (VSWR detection with power back-off) must prevent it.";
+    const note = zh ? " 封裝與輸出網路會旋轉相位，所以測試要掃全相位。（簡化：固定入射波、未計壓縮。）" : " The package and output network rotate the phase, which is why every phase is tested. (Simplified: fixed forward wave, no compression.)";
+    rugEl.innerText = base + tail + note;
+    rugEl.className = "text-[10px] " + (rugOver ? "text-amber-300" : "text-emerald-300");
+  }
+
+  return { sim, sig, pkgLimit, vbwOk, vbw, ibw, rug, vswr };
+}
+
+function initDohertyAdvanced() {
+  const bind = (id, evt, fn) => { const el = document.getElementById(id); if (el && el.addEventListener) el.addEventListener(evt, fn); };
+  bind("selDhSignal", "change", e => { state.dh_signal = e.target.value; drawDohertySimulator(); });
+  bind("sliderDhVbw", "input", e => { state.dh_vbw = parseFloat(e.target.value); drawDohertySimulator(); });
+  bind("sliderDhIbw", "input", e => { state.dh_ibw = parseFloat(e.target.value); drawDohertySimulator(); });
+  bind("selDhVswr", "change", e => { state.dh_vswr = parseFloat(e.target.value); drawDohertySimulator(); });
 }
 
 function applyLanguage() {

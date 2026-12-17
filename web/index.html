@@ -1548,6 +1548,60 @@
               <span class="text-xs font-semibold text-slate-300" data-i18n="dhFtTitle">成品測試 (FT) 結果：封裝後於 Doherty 測試治具量測</span>
               <div id="dhFtTable" class="overflow-x-auto"></div>
             </div>
+
+            <!-- Advanced final test: modulated ACLR / EVM, VBW, ruggedness -->
+            <div id="dhFtAdv" class="space-y-3 bg-slate-900/30 border border-slate-800 rounded-xl p-3">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-bold text-violet-200" data-i18n="dhAdvTitle">進階成品測試：調變訊號 ACLR / EVM、視訊頻寬 VBW、耐受度 Ruggedness</span>
+                  <p class="text-[10px] text-slate-400" data-i18n="dhAdvSubtitle">以所選晶粒（含是否做偏壓校正）實際跑時域模擬：OFDM 訊號 → CFR 削峰 → Doherty AM-AM / AM-PM → FFT 量 ACLR 與 EVM。</p>
+                </div>
+                <select id="selDhSignal" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200 self-start md:self-auto">
+                  <option value="nr_tm11">NR-FR1-TM1.1 (QPSK)</option>
+                  <option value="nr_tm31">NR-FR1-TM3.1 (64QAM)</option>
+                  <option value="nr_tm31a">NR-FR1-TM3.1a (256QAM)</option>
+                  <option value="wcdma_tm1">W-CDMA Test Model 1 (64 DPCH)</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                <div class="lg:col-span-2 space-y-1">
+                  <canvas id="dhAclrCanvas" width="560" height="230" class="w-full bg-slate-950 rounded border border-slate-800/80"></canvas>
+                </div>
+                <div id="dhSignalInfo" class="text-[11px] text-slate-300 bg-slate-950 border border-slate-800 rounded-lg p-2 space-y-1"></div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <div class="flex justify-between text-[10px] text-slate-400"><span data-i18n="dhLblVbw">偏壓網路諧振 (VBW)</span><span id="lblDhVbw" class="font-mono text-violet-300">400 MHz</span></div>
+                      <input type="range" id="sliderDhVbw" min="50" max="1000" step="10" value="400" class="w-full accent-violet-500 cursor-pointer">
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-[10px] text-slate-400"><span data-i18n="dhLblIbw">瞬時頻寬 IBW</span><span id="lblDhIbw" class="font-mono text-violet-300">100 MHz</span></div>
+                      <input type="range" id="sliderDhIbw" min="5" max="400" step="5" value="100" class="w-full accent-violet-500 cursor-pointer">
+                    </div>
+                  </div>
+                  <canvas id="dhVbwCanvas" width="420" height="190" class="w-full bg-slate-950 rounded border border-slate-800/80"></canvas>
+                  <div id="dhVbwVerdict" class="text-[10px] text-slate-300"></div>
+                </div>
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] text-slate-400" data-i18n="dhLblVswr">負載失配 VSWR（全相位掃描）</span>
+                    <select id="selDhVswr" class="bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-[10px] text-slate-200">
+                      <option value="3">3:1</option>
+                      <option value="5">5:1</option>
+                      <option value="10" selected>10:1</option>
+                      <option value="20">20:1</option>
+                    </select>
+                  </div>
+                  <canvas id="dhRugCanvas" width="420" height="200" class="w-full bg-slate-950 rounded border border-slate-800/80"></canvas>
+                  <div id="dhRugVerdict" class="text-[10px] text-slate-300"></div>
+                </div>
+              </div>
+              <p class="text-[10px] text-slate-500" data-i18n="dhAdvNote">⚠️ 模型假設：AM-PM 係數、殘餘記憶效應、偏壓網路 Q 值與 BVDSS 皆為示意值；ACLR / EVM 規格取自 3GPP TS 38.104 / TS 25.104（基地台系統級），PA 元件級目標另加 5 dB 餘裕（本頁假設）。</p>
+            </div>
           </div>
 
           <!-- Knowledge panels -->
