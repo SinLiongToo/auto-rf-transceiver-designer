@@ -28,6 +28,8 @@ const mockCanvas = {
     setLineDash: () => {},
     save: () => {},
     restore: () => {},
+    translate: () => {},
+    rotate: () => {},
     clip: () => {},
     closePath: () => {},
     quadraticCurveTo: () => {},
@@ -225,6 +227,39 @@ try {
     if (cfg.expectLin && !m.isLinear) throw new Error(`Expected linear for ${cfg.name}`);
     drawAntennaPolarizationSimulator();
     console.log(`[PASS] Antenna Polarization Simulator (${cfg.name}): AR=${m.arDb.toFixed(1)}dB, Class=${m.classification}`);
+  });
+
+  // Verify Base-Station Doherty PA (Tab 12)
+  const close = (a, b, tol, what) => { if (Math.abs(a - b) > tol) throw new Error(`${what}: got ${a}, expected ${b}`); };
+  close(dohertyIdealEff(1, 0.5), Math.PI / 4, 1e-9, 'Doherty eta at peak');
+  close(dohertyIdealEff(0.5, 0.5), Math.PI / 4, 1e-9, 'Symmetric Doherty eta at -6 dB');
+  close(dohertyIdealEff(1 / 3, 1 / 3), Math.PI / 4, 1e-9, 'Asymmetric 1:2 eta at -9.5 dB');
+  close(dohertyIdealEff(0.25, 0.5), Math.PI / 8, 1e-9, 'Symmetric Doherty eta at -12 dB');
+  ['macro', 'mmimo', 'sym'].forEach(k => {
+    const pr = DOHERTY_PRESETS[k];
+    Object.assign(state, { dh_peak: pr.peak, dh_papr: pr.papr, dh_ratio: pr.ratio, dh_freq: pr.freq, dh_tech: pr.tech, dh_vdd: pr.vdd, dh_preset: k });
+    const m = computeDohertyMetrics(getDohertyParams());
+    if (!(m.effDoh > m.effB)) throw new Error(`Doherty should beat Class B for preset ${k}`);
+    if (!(m.heatDoh < m.heatB)) throw new Error(`Doherty should dissipate less heat for preset ${k}`);
+    close(m.zT * m.beta, m.rL, 1e-9, 'Inverter Z_T = RL / beta');
+    drawDohertySimulator();
+    console.log(`[PASS] Doherty PA (${k}): backoff=-${m.backoffDb.toFixed(1)}dB, avg eta=${(m.effDoh*100).toFixed(1)}% vs ClassB ${(m.effB*100).toFixed(1)}%, RL=${m.rL.toFixed(2)}ohm, best alpha=${m.bestAlpha.toFixed(2)}`);
+  });
+
+  // Verify Doherty die-level test flow & final test
+  const nomR = dohertyDieResponse(0.7, 1 / 3, 1 / 3);
+  close(nomR.eta, dohertyIdealEff(0.7, 1 / 3), 1e-9, 'Die model reduces to ideal Doherty when v_on = beta');
+  const late = dohertyDieMetrics(0.4, 0.5, 8), early = dohertyDieMetrics(0.4, 0.3, 8), nomM = dohertyDieMetrics(0.4, 0.4, 8);
+  if (!(late.psatDb < -0.5 && late.maxGainDevDb > 1)) throw new Error('Late peak turn-on should compress gain and lower Psat');
+  if (!(early.avgEff < nomM.avgEff)) throw new Error('Early peak turn-on should lower average efficiency');
+  ['ldmos', 'gan'].forEach(tech => {
+    state.dh_tech = tech; state._dhWafer = null;
+    for (let fs = 0; fs < 5; fs++) { state.dh_flow_step = fs; drawDohertySimulator(); }
+    const w = state._dhWafer;
+    const total = Object.values(w.counts).reduce((a, b) => a + b, 0);
+    if (total !== w.dies.length || w.counts[1] === 0) throw new Error('Wafer bin counts inconsistent');
+    state.dh_bias_cal = true; drawDohertySimulator(); state.dh_bias_cal = false;
+    console.log(`[PASS] Doherty die-level test (${tech}): ${w.dies.length} dies, yield ${(100 * w.counts[1] / total).toFixed(1)}%, bins ${JSON.stringify(w.counts)}`);
   });
 
   console.log('\n[ALL FRONTEND 7-SESSION & 9-ADVANCED-FEATURE CHECKS PASSED]');

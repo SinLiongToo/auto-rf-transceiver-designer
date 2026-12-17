@@ -485,6 +485,9 @@
           <button class="nav-tab px-3 py-2 rounded-xl font-medium text-slate-400 hover:text-slate-200 whitespace-nowrap" id="tabBtn11" data-tab="tab11" data-i18n="tabAntennaPolarization">
             🌀 天線極化與3D波束 (Polarization)
           </button>
+          <button class="nav-tab px-3 py-2 rounded-xl font-medium text-slate-400 hover:text-slate-200 whitespace-nowrap" id="tabBtn12" data-tab="tab12" data-i18n="tabDoherty">
+            🏗️ 基地台 Doherty PA
+          </button>
           <button class="nav-tab px-3 py-2 rounded-xl font-medium text-slate-400 hover:text-slate-200 whitespace-nowrap" id="tabBtn4" data-tab="tab4" data-i18n="tabSpice">
             💻 網表導出 (Export)
           </button>
@@ -1364,6 +1367,211 @@
                   ✈️ 航向 66°: 線極化通訊衰減 -8.0 dB · 圓極化鏈路 0.0 dB (無損鎖定，翻滾不中斷)
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 12: Base-Station High-Power Doherty PA -->
+        <div id="tabContent12" class="card-panel rounded-2xl p-5 shadow-lg space-y-4 hidden">
+          <!-- Header and Presets -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40">BASE STATION · DOHERTY</span>
+                <h3 class="text-sm font-bold text-slate-200" data-i18n="dhTitle">基地台高功率 Doherty 功率放大器 (Base-Station Doherty PA)</h3>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5" data-i18n="dhSubtitle">主放大器 (Class AB) + 峰值放大器 (Class C) + λ/4 阻抗反轉器：在 OFDM 高 PAPR 訊號的功率回退區維持高效率</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800 self-start md:self-auto">
+              <button type="button" id="btnDhPresetMacro" class="dh-preset px-2 py-0.5 text-[10px] font-bold rounded border transition-all" data-i18n="dhPresetMacro">📡 巨型基地台 LDMOS</button>
+              <button type="button" id="btnDhPresetMmimo" class="dh-preset px-2 py-0.5 text-[10px] font-bold rounded border transition-all" data-i18n="dhPresetMmimo">📶 5G mMIMO GaN</button>
+              <button type="button" id="btnDhPresetSym" class="dh-preset px-2 py-0.5 text-[10px] font-bold rounded border transition-all" data-i18n="dhPresetSym">⚖️ 對稱 Doherty</button>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 bg-slate-900/40 p-3 rounded-xl border border-slate-800">
+            <div>
+              <div class="flex justify-between items-center text-[11px] text-slate-400 mb-1">
+                <span data-i18n="dhLblPeak">峰值輸出功率 Ppeak</span>
+                <span id="lblDhPeak" class="font-mono text-orange-400 font-bold">56.0 dBm</span>
+              </div>
+              <input type="range" id="sliderDhPeak" min="37" max="60" step="0.5" value="56" class="w-full accent-orange-500 cursor-pointer">
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-[11px] text-slate-400 mb-1">
+                <span data-i18n="dhLblPapr">訊號 PAPR</span>
+                <span id="lblDhPapr" class="font-mono text-orange-400 font-bold">8.0 dB</span>
+              </div>
+              <input type="range" id="sliderDhPapr" min="5" max="11" step="0.1" value="8" class="w-full accent-orange-500 cursor-pointer">
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-[11px] text-slate-400 mb-1">
+                <span data-i18n="dhLblRatio">峰值/主放尺寸比 α</span>
+                <span id="lblDhRatio" class="font-mono text-orange-400 font-bold">1:1.5</span>
+              </div>
+              <input type="range" id="sliderDhRatio" min="0.5" max="3" step="0.05" value="1.5" class="w-full accent-orange-500 cursor-pointer">
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-[11px] text-slate-400 mb-1">
+                <span data-i18n="dhLblFreq">工作頻率 f</span>
+                <span id="lblDhFreq" class="font-mono text-orange-400 font-bold">2.60 GHz</span>
+              </div>
+              <input type="range" id="sliderDhFreq" min="0.6" max="4.0" step="0.05" value="2.6" class="w-full accent-orange-500 cursor-pointer">
+            </div>
+            <div>
+              <span class="text-[11px] text-slate-400 block mb-1" data-i18n="dhLblTech">功率電晶體技術</span>
+              <select id="selDhTech" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200">
+                <option value="ldmos">Si LDMOS</option>
+                <option value="gan">GaN-on-SiC HEMT</option>
+              </select>
+            </div>
+            <div>
+              <span class="text-[11px] text-slate-400 block mb-1" data-i18n="dhLblVdd">汲極電壓 VDD</span>
+              <select id="selDhVdd" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200">
+                <option value="28">28 V</option>
+                <option value="32">32 V</option>
+                <option value="48">48 V</option>
+                <option value="50">50 V</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Result cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="dhCards">
+            <div class="bg-slate-950 rounded-lg border border-slate-800 p-2">
+              <span class="text-[10px] text-slate-400 block" data-i18n="dhCardBackoff">效率峰值回退點</span>
+              <span id="valDhBackoff" class="text-sm font-mono font-bold text-orange-300">-8.0 dB</span>
+              <span id="subDhBackoff" class="text-[9px] text-slate-500 block">β = 0.40</span>
+            </div>
+            <div class="bg-slate-950 rounded-lg border border-slate-800 p-2">
+              <span class="text-[10px] text-slate-400 block" data-i18n="dhCardPavg">平均輸出功率</span>
+              <span id="valDhPavg" class="text-sm font-mono font-bold text-slate-200">48.0 dBm</span>
+              <span id="subDhPavg" class="text-[9px] text-slate-500 block">63 W</span>
+            </div>
+            <div class="bg-slate-950 rounded-lg border border-slate-800 p-2">
+              <span class="text-[10px] text-slate-400 block" data-i18n="dhCardEff">平均汲極效率 (Doherty / Class B)</span>
+              <span id="valDhEff" class="text-sm font-mono font-bold text-emerald-300">— / —</span>
+              <span id="subDhEff" class="text-[9px] text-slate-500 block"></span>
+            </div>
+            <div class="bg-slate-950 rounded-lg border border-slate-800 p-2">
+              <span class="text-[10px] text-slate-400 block" data-i18n="dhCardHeat">熱耗散 (Doherty / Class B)</span>
+              <span id="valDhHeat" class="text-sm font-mono font-bold text-rose-300">— / —</span>
+              <span id="subDhHeat" class="text-[9px] text-slate-500 block"></span>
+            </div>
+          </div>
+
+          <!-- Charts + schematic -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-slate-300" data-i18n="dhChartEff">汲極效率 vs 輸出功率回退 + OFDM 訊號機率分佈</span>
+              <canvas id="dhEffCanvas" width="420" height="230" class="w-full bg-slate-950 rounded border border-slate-800/80"></canvas>
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-slate-300" data-i18n="dhChartSchem">Doherty 架構與即時合成阻抗</span>
+              <div id="dhSchematic" class="w-full bg-slate-950 rounded border border-slate-800/80 p-1"></div>
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-slate-300" data-i18n="dhChartIv">基頻電流與電壓 vs 輸入激勵 (正規化)</span>
+              <canvas id="dhIvCanvas" width="420" height="200" class="w-full bg-slate-950 rounded border border-slate-800/80"></canvas>
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-slate-300" data-i18n="dhChartLoad">負載調變：主放 / 峰值放大器所見阻抗</span>
+              <canvas id="dhLoadCanvas" width="420" height="200" class="w-full bg-slate-950 rounded border border-slate-800/80"></canvas>
+            </div>
+          </div>
+
+          <div id="dhVerdict" class="text-[11px] text-emerald-300 font-medium bg-slate-900/40 border border-slate-800 rounded-lg p-2"></div>
+
+          <!-- Die-level test flow & final test -->
+          <div id="dhTestPanel" class="space-y-3 border-t border-slate-800 pt-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/40">DIE → PACKAGE TEST</span>
+                  <h3 class="text-sm font-bold text-slate-200" data-i18n="dhTestTitle">晶粒級測試流程與成品測試 (Die-Level Test Flow &amp; Final Test)</h3>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5" data-i18n="dhTestSubtitle">晶圓針測只能做 DC 與小訊號；Doherty 的回退效率與線性度要封裝後在成品測試量測。點選晶圓圖上的晶粒，看它的 Vth 偏移如何影響 Doherty 表現。</p>
+              </div>
+            </div>
+
+            <!-- Flow stepper -->
+            <div id="dhFlowSteps" class="flex flex-wrap gap-1.5"></div>
+            <div id="dhFlowDetail" class="text-[11px] text-slate-300 bg-slate-900/40 border border-slate-800 rounded-lg p-3"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Wafer map -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs font-semibold text-slate-300" data-i18n="dhWaferTitle">晶圓針測 (CP) 晶圓圖與分 Bin</span>
+                  <div class="flex items-center gap-1.5">
+                    <select id="selDhWaferView" class="bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-[10px] text-slate-200">
+                      <option value="bin">Bin</option>
+                      <option value="vth">Vth</option>
+                    </select>
+                    <button type="button" id="btnDhNewWafer" class="px-2 py-0.5 text-[10px] font-bold rounded bg-violet-500/20 text-violet-300 border border-violet-500/40 hover:bg-violet-500/30" data-i18n="dhBtnNewWafer">🎲 新晶圓</button>
+                  </div>
+                </div>
+                <canvas id="dhWaferCanvas" width="360" height="360" class="w-full max-w-[360px] mx-auto bg-slate-950 rounded border border-slate-800/80 cursor-crosshair"></canvas>
+                <div class="grid grid-cols-3 gap-2 bg-slate-900/40 p-2 rounded-lg border border-slate-800">
+                  <div>
+                    <div class="flex justify-between text-[10px] text-slate-400"><span data-i18n="dhLblSigma">隨機 Vth σ</span><span id="lblDhSigma" class="font-mono text-violet-300">35 mV</span></div>
+                    <input type="range" id="sliderDhSigma" min="10" max="120" step="1" value="35" class="w-full accent-violet-500 cursor-pointer">
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[10px] text-slate-400"><span data-i18n="dhLblGrad">中心→邊緣梯度</span><span id="lblDhGrad" class="font-mono text-violet-300">60 mV</span></div>
+                    <input type="range" id="sliderDhGrad" min="0" max="250" step="5" value="60" class="w-full accent-violet-500 cursor-pointer">
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[10px] text-slate-400"><span data-i18n="dhLblD0">缺陷密度 D0</span><span id="lblDhD0" class="font-mono text-violet-300">0.5 /cm²</span></div>
+                    <input type="range" id="sliderDhD0" min="0" max="3" step="0.1" value="0.5" class="w-full accent-violet-500 cursor-pointer">
+                  </div>
+                </div>
+                <div id="dhWaferStats" class="text-[10px] text-slate-400 flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Selected die → Doherty impact + final test -->
+              <div class="space-y-2">
+                <span class="text-xs font-semibold text-slate-300" data-i18n="dhDieTitle">所選晶粒當作峰值放大器：對 Doherty 的影響</span>
+                <div id="dhDieInfo" class="text-[11px] text-slate-300 bg-slate-950 border border-slate-800 rounded-lg p-2 font-mono"></div>
+                <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                  <input type="checkbox" id="chkDhBiasCal" class="w-4 h-4 accent-emerald-500">
+                  <span data-i18n="dhLblCal">成品測試做逐顆閘極偏壓校正 (Vgs / Idq calibration)</span>
+                </label>
+                <canvas id="dhDieEffCanvas" width="420" height="190" class="w-full bg-slate-950 rounded border border-slate-800/80"></canvas>
+                <canvas id="dhDieAmCanvas" width="420" height="120" class="w-full bg-slate-950 rounded border border-slate-800/80"></canvas>
+              </div>
+            </div>
+
+            <!-- Final test table -->
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-slate-300" data-i18n="dhFtTitle">成品測試 (FT) 結果：封裝後於 Doherty 測試治具量測</span>
+              <div id="dhFtTable" class="overflow-x-auto"></div>
+            </div>
+          </div>
+
+          <!-- Knowledge panels -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-[11px] text-slate-400">
+            <div class="bg-slate-900/40 border border-slate-800 rounded-xl p-3 space-y-1.5">
+              <strong class="text-orange-300 block text-xs" data-i18n="dhKnowTitle">基地台 Doherty PA 設計重點</strong>
+              <ul class="list-disc pl-4 space-y-1">
+                <li data-i18n="dhKnow1">Doherty 架構由 Bell Labs 的 W. H. Doherty 於 1936 年提出；在 LTE / 5G NR 時代成為巨型基地台 PA 的主流架構。</li>
+                <li data-i18n="dhKnow2">OFDM 訊號 PAPR 約 7–10 dB（經 CFR 削峰後常見約 7–8 dB），PA 大部分時間工作在回退區，故回退效率比飽和效率更重要。</li>
+                <li data-i18n="dhKnow3">對稱 Doherty 效率峰值在 -6 dB；不對稱 (α&gt;1) 或三路 (3-way) Doherty 可把效率峰值推到 -8 至 -12 dB 以配合高 PAPR。</li>
+                <li data-i18n="dhKnow4">峰值放大器偏壓於 Class C，低功率時關閉；實際導通電流較理想 Class B 不足，常以較大的峰值管、不均分功分器或雙輸入驅動補償。</li>
+                <li data-i18n="dhKnow5">Doherty 的 AM-AM / AM-PM 非線性較明顯，須搭配數位預失真 (DPD) 才能滿足 3GPP ACLR 與 EVM 規範（見「線性度與熱阻」分頁）。</li>
+                <li data-i18n="dhKnow6">λ/4 反轉器與偏移線限制頻寬；寬頻 / 多頻 Doherty 會吸收封裝寄生並採用後匹配 (post-matching) 等技巧。</li>
+              </ul>
+            </div>
+            <div class="bg-slate-900/40 border border-slate-800 rounded-xl p-3 space-y-1.5">
+              <strong class="text-orange-300 block text-xs" data-i18n="dhIndTitle">產業概況：LDMOS vs GaN 與 Ampleon</strong>
+              <ul class="list-disc pl-4 space-y-1">
+                <li data-i18n="dhInd1">Si LDMOS：28–50 V 汲極電壓、成本低、耐用度高，長期主導 3 GHz 以下（如 700 MHz、1.8 GHz、2.6 GHz 頻段）的巨型基地台 PA。</li>
+                <li data-i18n="dhInd2">GaN-on-SiC HEMT：功率密度與高頻效率較佳、寄生電容較小，在 3.3–3.8 GHz (n78) 與 5G 大規模 MIMO (mMIMO) 主動天線中被廣泛採用。</li>
+                <li data-i18n="dhInd3">Ampleon：總部位於荷蘭 Nijmegen，前身為 NXP 的 RF Power 事業部，2015 年獨立成立；產品涵蓋 LDMOS 與 GaN 射頻功率電晶體及模組，應用於行動通訊基礎設施、廣播、工業 / 科學 / 醫療 (ISM) 與射頻能量。</li>
+                <li data-i18n="dhInd4">mMIMO 趨勢：每個天線通道輸出功率較低（數瓦平均功率），業界多採用整合驅動級與 Doherty 的多晶片模組，以縮小尺寸並簡化匹配。</li>
+                <li class="text-slate-500 list-none -ml-4 pt-1" data-i18n="dhIndNote">⚠️ 本頁為理想化教學模型，數值僅為典型範例；實際設計請以各元件原廠資料表與負載牽引 (load-pull) 資料為準。</li>
+              </ul>
             </div>
           </div>
         </div>

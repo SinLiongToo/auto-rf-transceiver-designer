@@ -55,6 +55,49 @@ const i18nData = {
     tabLinearity: "📊 線性度與熱阻 (Linearity & Thermal)",
     tabFilterIo: "🔬 濾波與訊號變化 (Filter & Signal I/O)",
     tabAntennaPolarization: "🌀 天線極化與3D波束 (Polarization)",
+    tabDoherty: "🏗️ 基地台 Doherty PA",
+    dhTitle: "基地台高功率 Doherty 功率放大器 (Base-Station Doherty PA)",
+    dhSubtitle: "主放大器 (Class AB) + 峰值放大器 (Class C) + λ/4 阻抗反轉器：在 OFDM 高 PAPR 訊號的功率回退區維持高效率",
+    dhPresetMacro: "📡 巨型基地台 LDMOS",
+    dhPresetMmimo: "📶 5G mMIMO GaN",
+    dhPresetSym: "⚖️ 對稱 Doherty",
+    dhLblPeak: "峰值輸出功率 Ppeak",
+    dhLblPapr: "訊號 PAPR",
+    dhLblRatio: "峰值/主放尺寸比 α",
+    dhLblFreq: "工作頻率 f",
+    dhLblTech: "功率電晶體技術",
+    dhLblVdd: "汲極電壓 VDD",
+    dhCardBackoff: "效率峰值回退點",
+    dhCardPavg: "平均輸出功率",
+    dhCardEff: "平均汲極效率 (Doherty / Class B)",
+    dhCardHeat: "熱耗散 (Doherty / Class B)",
+    dhChartEff: "汲極效率 vs 輸出功率回退 + OFDM 訊號機率分佈",
+    dhChartSchem: "Doherty 架構與即時合成阻抗",
+    dhChartIv: "基頻電流與電壓 vs 輸入激勵 (正規化)",
+    dhChartLoad: "負載調變：主放 / 峰值放大器所見阻抗",
+    dhKnowTitle: "基地台 Doherty PA 設計重點",
+    dhKnow1: "Doherty 架構由 Bell Labs 的 W. H. Doherty 於 1936 年提出；在 LTE / 5G NR 時代成為巨型基地台 PA 的主流架構。",
+    dhKnow2: "OFDM 訊號 PAPR 約 7–10 dB（經 CFR 削峰後常見約 7–8 dB），PA 大部分時間工作在回退區，故回退效率比飽和效率更重要。",
+    dhKnow3: "對稱 Doherty 效率峰值在 -6 dB；不對稱 (α>1) 或三路 (3-way) Doherty 可把效率峰值推到 -8 至 -12 dB 以配合高 PAPR。",
+    dhKnow4: "峰值放大器偏壓於 Class C，低功率時關閉；實際導通電流較理想 Class B 不足，常以較大的峰值管、不均分功分器或雙輸入驅動補償。",
+    dhKnow5: "Doherty 的 AM-AM / AM-PM 非線性較明顯，須搭配數位預失真 (DPD) 才能滿足 3GPP ACLR 與 EVM 規範（見「線性度與熱阻」分頁）。",
+    dhKnow6: "λ/4 反轉器與偏移線限制頻寬；寬頻 / 多頻 Doherty 會吸收封裝寄生並採用後匹配 (post-matching) 等技巧。",
+    dhIndTitle: "產業概況：LDMOS vs GaN 與 Ampleon",
+    dhInd1: "Si LDMOS：28–50 V 汲極電壓、成本低、耐用度高，長期主導 3 GHz 以下（如 700 MHz、1.8 GHz、2.6 GHz 頻段）的巨型基地台 PA。",
+    dhInd2: "GaN-on-SiC HEMT：功率密度與高頻效率較佳、寄生電容較小，在 3.3–3.8 GHz (n78) 與 5G 大規模 MIMO (mMIMO) 主動天線中被廣泛採用。",
+    dhInd3: "Ampleon：總部位於荷蘭 Nijmegen，前身為 NXP 的 RF Power 事業部，2015 年獨立成立；產品涵蓋 LDMOS 與 GaN 射頻功率電晶體及模組，應用於行動通訊基礎設施、廣播、工業 / 科學 / 醫療 (ISM) 與射頻能量。",
+    dhInd4: "mMIMO 趨勢：每個天線通道輸出功率較低（數瓦平均功率），業界多採用整合驅動級與 Doherty 的多晶片模組，以縮小尺寸並簡化匹配。",
+    dhIndNote: "⚠️ 本頁為理想化教學模型，數值僅為典型範例；實際設計請以各元件原廠資料表與負載牽引 (load-pull) 資料為準。",
+    dhTestTitle: "晶粒級測試流程與成品測試 (Die-Level Test Flow & Final Test)",
+    dhTestSubtitle: "晶圓針測只能做 DC 與小訊號；Doherty 的回退效率與線性度要封裝後在成品測試量測。點選晶圓圖上的晶粒，看它的 Vth 偏移如何影響 Doherty 表現。",
+    dhWaferTitle: "晶圓針測 (CP) 晶圓圖與分 Bin",
+    dhBtnNewWafer: "🎲 新晶圓",
+    dhLblSigma: "隨機 Vth σ",
+    dhLblGrad: "中心→邊緣梯度",
+    dhLblD0: "缺陷密度 D0",
+    dhDieTitle: "所選晶粒當作峰值放大器：對 Doherty 的影響",
+    dhLblCal: "成品測試做逐顆閘極偏壓校正 (Vgs / Idq calibration)",
+    dhFtTitle: "成品測試 (FT) 結果：封裝後於 Doherty 測試治具量測",
     polarTitle: "天線極化物理與圓極化波束動畫 (Antenna Polarization & 3D Wave Simulator)",
     polarSubtitle: "空間正交天線與 90° 相位延遲激發空間旋轉螺旋電磁波 (RHCP/LHCP)，展示飛行器姿態翻滾下之極化不匹配消除",
     tabSpice: "💻 網表導出 (Export)",
@@ -264,6 +307,49 @@ const i18nData = {
     tabLinearity: "📊 Linearity & Thermal",
     tabFilterIo: "🔬 Filter & Signal I/O",
     tabAntennaPolarization: "🌀 Antenna Polarization (3D Wave)",
+    tabDoherty: "🏗️ Base-Station Doherty PA",
+    dhTitle: "Base-Station High-Power Doherty PA",
+    dhSubtitle: "Main amplifier (Class AB) + peaking amplifier (Class C) + λ/4 impedance inverter: high efficiency in the back-off region of high-PAPR OFDM signals",
+    dhPresetMacro: "📡 Macro cell LDMOS",
+    dhPresetMmimo: "📶 5G mMIMO GaN",
+    dhPresetSym: "⚖️ Symmetric Doherty",
+    dhLblPeak: "Peak output power Ppeak",
+    dhLblPapr: "Signal PAPR",
+    dhLblRatio: "Peak/main size ratio α",
+    dhLblFreq: "Frequency f",
+    dhLblTech: "Transistor technology",
+    dhLblVdd: "Drain voltage VDD",
+    dhCardBackoff: "Efficiency-peak back-off",
+    dhCardPavg: "Average output power",
+    dhCardEff: "Avg drain eff. (Doherty / Class B)",
+    dhCardHeat: "Heat dissipated (Doherty / Class B)",
+    dhChartEff: "Drain efficiency vs output back-off + OFDM signal PDF",
+    dhChartSchem: "Doherty topology with live impedances",
+    dhChartIv: "Fundamental currents & voltages vs drive (normalized)",
+    dhChartLoad: "Load modulation: impedance seen by main / peak device",
+    dhKnowTitle: "Base-station Doherty PA design notes",
+    dhKnow1: "The Doherty amplifier was proposed by W. H. Doherty of Bell Labs in 1936 and became the dominant macro base-station PA architecture in the LTE / 5G NR era.",
+    dhKnow2: "OFDM signals have 7–10 dB PAPR (often ~7–8 dB after crest-factor reduction), so the PA spends most of its time in back-off: back-off efficiency matters more than saturated efficiency.",
+    dhKnow3: "A symmetric Doherty peaks in efficiency at -6 dB; asymmetric (α>1) or 3-way Doherty moves the peak to -8 to -12 dB to suit higher PAPR.",
+    dhKnow4: "The peaking amplifier is biased in Class C and is off at low power; its current falls short of ideal Class B, so designers use a larger peaking device, an uneven splitter or dual-input drive.",
+    dhKnow5: "Doherty AM-AM / AM-PM distortion is significant, so digital predistortion (DPD) is needed to meet 3GPP ACLR and EVM (see the Linearity & Thermal tab).",
+    dhKnow6: "The λ/4 inverter and offset lines limit bandwidth; wideband / multiband Doherty designs absorb package parasitics and use techniques such as post-matching.",
+    dhIndTitle: "Industry: LDMOS vs GaN, and Ampleon",
+    dhInd1: "Si LDMOS: 28–50 V drain supply, low cost and rugged; long the workhorse of macro base-station PAs below 3 GHz (e.g. 700 MHz, 1.8 GHz, 2.6 GHz bands).",
+    dhInd2: "GaN-on-SiC HEMT: higher power density and high-frequency efficiency with lower parasitic capacitance; widely used at 3.3–3.8 GHz (n78) and in 5G massive-MIMO (mMIMO) active antennas.",
+    dhInd3: "Ampleon: headquartered in Nijmegen, the Netherlands; formerly NXP's RF Power business, it became independent in 2015. Its LDMOS and GaN RF power transistors and modules serve cellular infrastructure, broadcast, industrial/scientific/medical (ISM) and RF energy.",
+    dhInd4: "mMIMO trend: each antenna path delivers only a few watts average, so the industry favours multi-chip modules that integrate the driver and the Doherty stage to save size and simplify matching.",
+    dhIndNote: "⚠️ This page is an idealized teaching model and its numbers are typical examples; real designs must use the manufacturer's datasheets and load-pull data.",
+    dhTestTitle: "Die-Level Test Flow & Final Test",
+    dhTestSubtitle: "Wafer probe can only do DC and small-signal tests; Doherty back-off efficiency and linearity are measured at final test after packaging. Click a die on the wafer map to see how its Vth shift changes Doherty performance.",
+    dhWaferTitle: "Wafer probe (CP) map and bins",
+    dhBtnNewWafer: "🎲 New wafer",
+    dhLblSigma: "Random Vth σ",
+    dhLblGrad: "Center→edge gradient",
+    dhLblD0: "Defect density D0",
+    dhDieTitle: "Selected die used as the peaking amplifier: impact on the Doherty",
+    dhLblCal: "Per-unit gate-bias calibration at final test (Vgs / Idq)",
+    dhFtTitle: "Final test (FT) results: packaged part measured in a Doherty fixture",
     polarTitle: "Antenna Polarization Physics & 3D Helical Wave Simulator",
     polarSubtitle: "Superposition of orthogonal Ex/Ey with 90° phase delay generating 3D circular polarization (RHCP/LHCP) and eliminating aircraft tilt mismatch",
     tabSpice: "💻 Netlist Export",
@@ -5308,17 +5394,18 @@ function initApp() {
     tab8: document.getElementById("tabContent8"),
     tab9: document.getElementById("tabContent9"),
     tab10: document.getElementById("tabContent10"),
-    tab11: document.getElementById("tabContent11")
+    tab11: document.getElementById("tabContent11"),
+    tab12: document.getElementById("tabContent12")
   };
 
   const SESSION_TABS = {
-    pa: ["tab1", "tab2", "tab9", "tab10", "tab3", "tab6", "tab8", "tab4"],
+    pa: ["tab1", "tab2", "tab9", "tab12", "tab10", "tab3", "tab6", "tab8", "tab4"],
     lna: ["tab1", "tab2", "tab9", "tab10", "tab3", "tab6", "tab8", "tab4"],
     vco: ["tab3", "tab2", "tab8", "tab4"],
     mixer: ["tab3", "tab2", "tab10", "tab9", "tab8", "tab4"],
     switch: ["tab3", "tab2", "tab8", "tab4"],
     antenna: ["tab3", "tab2", "tab11", "tab4"],
-    link: ["tab5", "tab11", "tab10", "tab9", "tab7", "tab8", "tab4"],
+    link: ["tab5", "tab12", "tab11", "tab10", "tab9", "tab7", "tab8", "tab4"],
     match: ["tab6", "tab10", "tab4"],
     filter: ["tab10", "tab6", "tab4"]
   };
@@ -5346,6 +5433,7 @@ function initApp() {
     else if (target === "tab9") drawLinearityAndThermal();
     else if (target === "tab10") drawFilterAndSignalSimulator();
     else if (target === "tab11") drawAntennaPolarizationSimulator();
+    else if (target === "tab12") drawDohertySimulator();
   }
 
   function updateTabsForSession(sessionName) {
@@ -6969,6 +7057,848 @@ function initManual() {
   renderManualContent();
 }
 
+// ============================================================================
+// Tab 12: Base-Station High-Power Doherty PA (ideal 2-way model)
+//   v      = output voltage normalized to its peak (0..1)
+//   beta   = back-off voltage ratio = 1 / (1 + alpha), alpha = peak/main size
+//   Main fundamental current  i_m = beta * v              (in units of I_max)
+//   Peak fundamental current  i_p = max(0, v - beta)
+//   Ideal drain efficiency    eta = (pi/4) * v^2 / dc(v)
+//     dc(v) = beta * v                      (v <= beta)
+//           = v * (1 + beta) - beta         (v >  beta)
+//   Class B reference:        dc(v) = v
+// ============================================================================
+const DOHERTY_TECH = {
+  ldmos: { name: "Si LDMOS", knee: 0.10, lossBase: 0.25, lossPerGhz: 0.06 },
+  gan: { name: "GaN-on-SiC", knee: 0.07, lossBase: 0.20, lossPerGhz: 0.05 }
+};
+
+const DOHERTY_PRESETS = {
+  macro: { peak: 56, papr: 8.0, ratio: 1.5, freq: 2.6, tech: "ldmos", vdd: 28 },
+  mmimo: { peak: 44, papr: 8.0, ratio: 1.5, freq: 3.5, tech: "gan", vdd: 48 },
+  sym: { peak: 50, papr: 7.0, ratio: 1.0, freq: 2.14, tech: "ldmos", vdd: 28 }
+};
+
+function dohertyDc(v, beta) {
+  return v <= beta ? beta * v : v * (1 + beta) - beta;
+}
+
+function dohertyIdealEff(v, beta) {
+  if (v <= 0) return 0;
+  return (Math.PI / 4) * (v * v) / dohertyDc(v, beta);
+}
+
+// Average efficiency for a Rayleigh-envelope (OFDM-like) signal, clipped at v = 1.
+// Mean power normalized to peak = 10^(-PAPR/10).
+function dohertyAvgEff(beta, paprDb, classB) {
+  const pMean = Math.pow(10, -paprDb / 10);
+  const N = 600;
+  let ePout = 0, eDc = 0;
+  for (let i = 0; i < N; i++) {
+    const v0 = i / N, v1 = (i + 1) / N, v = (v0 + v1) / 2;
+    const prob = Math.exp(-(v0 * v0) / pMean) - Math.exp(-(v1 * v1) / pMean);
+    ePout += prob * v * v;
+    eDc += prob * (classB ? v : dohertyDc(v, beta));
+  }
+  const clipProb = Math.exp(-1 / pMean);
+  ePout += clipProb;
+  eDc += clipProb * (classB ? 1 : dohertyDc(1, beta));
+  return eDc > 0 ? (Math.PI / 4) * ePout / eDc : 0;
+}
+
+function computeDohertyMetrics(p) {
+  const tech = DOHERTY_TECH[p.tech] || DOHERTY_TECH.ldmos;
+  const alpha = p.ratio;
+  const beta = 1 / (1 + alpha);
+  const backoffDb = 20 * Math.log10(1 + alpha);
+  const lossDb = tech.lossBase + tech.lossPerGhz * p.freq;
+  const realFactor = (1 - tech.knee) * Math.pow(10, -lossDb / 10);
+
+  const pPeakW = Math.pow(10, (p.peak - 30) / 10);
+  const pAvgDbm = p.peak - p.papr;
+  const pAvgW = Math.pow(10, (pAvgDbm - 30) / 10);
+
+  const effDoh = dohertyAvgEff(beta, p.papr, false) * realFactor;
+  const effB = dohertyAvgEff(beta, p.papr, true) * realFactor;
+  const effPeak = (Math.PI / 4) * realFactor;
+  const heatDoh = pAvgW * (1 / effDoh - 1);
+  const heatB = pAvgW * (1 / effB - 1);
+
+  // Best size ratio for this PAPR
+  let bestAlpha = 1, bestEff = 0;
+  for (let a = 0.5; a <= 3.0001; a += 0.05) {
+    const e = dohertyAvgEff(1 / (1 + a), p.papr, false);
+    if (e > bestEff) { bestEff = e; bestAlpha = a; }
+  }
+
+  // Impedances (combining node R_L, Cripps load line with knee)
+  const vSwing = p.vdd * (1 - tech.knee);
+  const rL = (vSwing * vSwing) / (2 * pPeakW);
+  const rOptMain = rL / beta;          // also the lambda/4 inverter impedance Z_T
+  const rOptPeak = rL / (1 - beta);
+  const zOutXfmr = Math.sqrt(50 * rL);
+  const lambdaQuarterMm = (299.792458 / p.freq) / 4 / Math.sqrt(3.5); // on er_eff ~3.5 substrate
+
+  return {
+    tech, alpha, beta, backoffDb, lossDb, realFactor,
+    pPeakW, pAvgDbm, pAvgW, effDoh, effB, effPeak, heatDoh, heatB,
+    bestAlpha, bestBackoffDb: 20 * Math.log10(1 + bestAlpha), bestEff: bestEff * realFactor,
+    rL, rOptMain, rOptPeak, zT: rOptMain, zOutXfmr, lambdaQuarterMm
+  };
+}
+
+function getDohertyParams() {
+  return {
+    peak: typeof state.dh_peak === "number" ? state.dh_peak : 56,
+    papr: typeof state.dh_papr === "number" ? state.dh_papr : 8.0,
+    ratio: typeof state.dh_ratio === "number" ? state.dh_ratio : 1.5,
+    freq: typeof state.dh_freq === "number" ? state.dh_freq : 2.6,
+    tech: state.dh_tech || "ldmos",
+    vdd: typeof state.dh_vdd === "number" ? state.dh_vdd : 28
+  };
+}
+
+function fmtOhm(r) {
+  return r >= 100 ? r.toFixed(0) : r >= 10 ? r.toFixed(1) : r.toFixed(2);
+}
+
+function fmtWatt(w) {
+  return w >= 100 ? w.toFixed(0) + " W" : w >= 10 ? w.toFixed(1) + " W" : w.toFixed(2) + " W";
+}
+
+function dhPlotFrame(ctx, W, H, pad, xLabel, yLabel, xTicks, yTicks, xMap, yMap) {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#020617";
+  ctx.fillRect(0, 0, W, H);
+  ctx.font = "10px system-ui, sans-serif";
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(148,163,184,0.15)";
+  ctx.fillStyle = "#94a3b8";
+  ctx.textAlign = "center";
+  xTicks.forEach(t => {
+    const x = xMap(t);
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillText(String(t), x, H - pad.b + 12);
+  });
+  ctx.textAlign = "right";
+  yTicks.forEach(t => {
+    const y = yMap(t);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(String(t), pad.l - 4, y + 3);
+  });
+  ctx.strokeStyle = "rgba(148,163,184,0.5)";
+  ctx.strokeRect(pad.l, pad.t, W - pad.l - pad.r, H - pad.t - pad.b);
+  ctx.textAlign = "center";
+  ctx.fillText(xLabel, pad.l + (W - pad.l - pad.r) / 2, H - 4);
+  ctx.save();
+  ctx.translate(11, pad.t + (H - pad.t - pad.b) / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(yLabel, 0, 0);
+  ctx.restore();
+}
+
+function dhCurve(ctx, xs, fx, fy, color, width, dash) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.setLineDash(dash || []);
+  ctx.beginPath();
+  xs.forEach((x, i) => {
+    const X = fx(x), Y = fy(x);
+    if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
+  });
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function dhLegend(ctx, items, x, y) {
+  ctx.font = "10px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  items.forEach((it, i) => {
+    const yy = y + i * 13;
+    ctx.strokeStyle = it.color;
+    ctx.lineWidth = 2;
+    ctx.setLineDash(it.dash || []);
+    ctx.beginPath(); ctx.moveTo(x, yy - 3); ctx.lineTo(x + 14, yy - 3); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText(it.label, x + 18, yy);
+  });
+}
+
+function drawDohertySimulator() {
+  const zh = currentLang === "zh";
+  const p = getDohertyParams();
+  const m = computeDohertyMetrics(p);
+
+  // ---- Labels & controls sync ----
+  const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.innerText = t; };
+  setTxt("lblDhPeak", `${p.peak.toFixed(1)} dBm (${fmtWatt(m.pPeakW)})`);
+  setTxt("lblDhPapr", `${p.papr.toFixed(1)} dB`);
+  setTxt("lblDhRatio", `1 : ${p.ratio.toFixed(2)}`);
+  setTxt("lblDhFreq", `${p.freq.toFixed(2)} GHz`);
+  const syncVal = (id, v) => { const el = document.getElementById(id); if (el && String(el.value) !== String(v)) el.value = v; };
+  syncVal("sliderDhPeak", p.peak);
+  syncVal("sliderDhPapr", p.papr);
+  syncVal("sliderDhRatio", p.ratio);
+  syncVal("sliderDhFreq", p.freq);
+  syncVal("selDhTech", p.tech);
+  syncVal("selDhVdd", p.vdd);
+
+  document.querySelectorAll(".dh-preset").forEach(btn => {
+    const key = btn.id.replace("btnDhPreset", "").toLowerCase();
+    const active = state.dh_preset === key;
+    btn.className = "dh-preset px-2 py-0.5 text-[10px] rounded border transition-all " +
+      (active ? "font-bold bg-orange-500/20 text-orange-300 border-orange-500/40" : "font-medium text-slate-400 hover:text-slate-200 border-transparent");
+  });
+
+  setTxt("valDhBackoff", `-${m.backoffDb.toFixed(1)} dB`);
+  setTxt("subDhBackoff", `β = ${m.beta.toFixed(3)} · ${zh ? "峰值效率" : "peak η"} ${(m.effPeak * 100).toFixed(0)}%`);
+  setTxt("valDhPavg", `${m.pAvgDbm.toFixed(1)} dBm`);
+  setTxt("subDhPavg", `${fmtWatt(m.pAvgW)} · ${zh ? "峰值" : "peak"} ${fmtWatt(m.pPeakW)}`);
+  setTxt("valDhEff", `${(m.effDoh * 100).toFixed(1)}% / ${(m.effB * 100).toFixed(1)}%`);
+  setTxt("subDhEff", `${zh ? "提升" : "gain"} +${((m.effDoh - m.effB) * 100).toFixed(1)} ${zh ? "個百分點" : "pts"}`);
+  setTxt("valDhHeat", `${fmtWatt(m.heatDoh)} / ${fmtWatt(m.heatB)}`);
+  setTxt("subDhHeat", `${zh ? "每路 PA 少散熱" : "saved per PA"} ${fmtWatt(m.heatB - m.heatDoh)} (${(100 * (1 - m.heatDoh / m.heatB)).toFixed(0)}%)`);
+
+  drawDohertyEffCanvas(m, p, zh);
+  drawDohertyIvCanvas(m, zh);
+  drawDohertyLoadCanvas(m, zh);
+  drawDohertySchematic(m, p, zh);
+  drawDohertyTestPanel(m, p, zh);
+
+  // ---- Verdict ----
+  const verdict = document.getElementById("dhVerdict");
+  if (verdict) {
+    const nearBest = Math.abs(m.alpha - m.bestAlpha) <= 0.15;
+    const lowRl = m.rL < 3;
+    let txt;
+    if (zh) {
+      txt = `📊 PAPR ${p.papr.toFixed(1)} dB 時，Doherty 平均汲極效率 ${(m.effDoh * 100).toFixed(1)}%（Class B 單管 ${(m.effB * 100).toFixed(1)}%）。` +
+        (nearBest ? ` ✅ 尺寸比 1:${m.alpha.toFixed(2)} 已接近此 PAPR 的最佳值。` :
+          ` 💡 建議尺寸比約 1:${m.bestAlpha.toFixed(2)}（效率峰值回退 -${m.bestBackoffDb.toFixed(1)} dB），平均效率可達 ${(m.bestEff * 100).toFixed(1)}%。`) +
+        ` 合成節點 RL = ${fmtOhm(m.rL)} Ω` + (lowRl ? "，阻抗極低，需在封裝內做預匹配 (pre-match) 再轉 50 Ω。" : "。");
+    } else {
+      txt = `📊 At ${p.papr.toFixed(1)} dB PAPR the Doherty average drain efficiency is ${(m.effDoh * 100).toFixed(1)}% (single Class B: ${(m.effB * 100).toFixed(1)}%).` +
+        (nearBest ? ` ✅ Size ratio 1:${m.alpha.toFixed(2)} is close to optimum for this PAPR.` :
+          ` 💡 Optimum ratio ≈ 1:${m.bestAlpha.toFixed(2)} (efficiency peak at -${m.bestBackoffDb.toFixed(1)} dB) for ${(m.bestEff * 100).toFixed(1)}% average efficiency.`) +
+        ` Combining-node RL = ${fmtOhm(m.rL)} Ω` + (lowRl ? " — very low, so in-package pre-matching is needed before the 50 Ω transformation." : ".");
+    }
+    verdict.innerText = txt;
+    verdict.className = "text-[11px] font-medium bg-slate-900/40 border border-slate-800 rounded-lg p-2 " + (nearBest ? "text-emerald-300" : "text-amber-300");
+  }
+}
+
+function drawDohertyEffCanvas(m, p, zh) {
+  const cv = document.getElementById("dhEffCanvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height, pad = { l: 36, r: 10, t: 10, b: 30 };
+  const xMin = -16, xMax = 0;
+  const xMap = x => pad.l + (x - xMin) / (xMax - xMin) * (W - pad.l - pad.r);
+  const yMap = y => H - pad.b - (y / 100) * (H - pad.t - pad.b);
+  dhPlotFrame(ctx, W, H, pad, zh ? "輸出功率回退 (dB，相對峰值)" : "Output back-off (dB re peak)", zh ? "汲極效率 %" : "Drain eff. %",
+    [-16, -12, -8, -4, 0], [0, 20, 40, 60, 80, 100], xMap, yMap);
+
+  // Envelope power histogram (Rayleigh, 0.5 dB bins)
+  const pMean = Math.pow(10, -p.papr / 10);
+  const bins = [];
+  let maxProb = 0;
+  for (let x = xMin; x < xMax; x += 0.5) {
+    const p1 = Math.pow(10, x / 10), p2 = Math.pow(10, (x + 0.5) / 10);
+    const prob = Math.exp(-p1 / pMean) - Math.exp(-p2 / pMean);
+    bins.push({ x, prob });
+    maxProb = Math.max(maxProb, prob);
+  }
+  ctx.fillStyle = "rgba(251,146,60,0.22)";
+  bins.forEach(b => {
+    const h = (b.prob / maxProb) * 0.55 * (H - pad.t - pad.b);
+    ctx.fillRect(xMap(b.x) + 0.5, H - pad.b - h, xMap(b.x + 0.5) - xMap(b.x) - 1, h);
+  });
+
+  const xs = [];
+  for (let x = xMin; x <= xMax + 1e-9; x += 0.1) xs.push(x);
+  const v = x => Math.pow(10, x / 20);
+  dhCurve(ctx, xs, xMap, x => yMap(100 * (Math.PI / 4) * v(x) * m.realFactor), "#94a3b8", 1.5, [4, 3]);
+  if (Math.abs(m.beta - 0.5) > 1e-3) {
+    dhCurve(ctx, xs, xMap, x => yMap(100 * dohertyIdealEff(v(x), 0.5) * m.realFactor), "#38bdf8", 1.5, [2, 2]);
+  }
+  dhCurve(ctx, xs, xMap, x => yMap(100 * dohertyIdealEff(v(x), m.beta) * m.realFactor), "#34d399", 2.5);
+
+  // Average power marker
+  const xAvg = xMap(-p.papr);
+  ctx.strokeStyle = "#fb923c";
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(xAvg, pad.t); ctx.lineTo(xAvg, H - pad.b); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#fb923c";
+  ctx.textAlign = "center";
+  ctx.font = "bold 10px system-ui, sans-serif";
+  ctx.fillText(zh ? "平均功率" : "Pavg", xAvg, H - pad.b - 4);
+
+  const legend = [
+    { color: "#34d399", label: zh ? `Doherty 1:${m.alpha.toFixed(2)}` : `Doherty 1:${m.alpha.toFixed(2)}` },
+    { color: "#94a3b8", dash: [4, 3], label: zh ? "Class B 單管" : "Single Class B" }
+  ];
+  if (Math.abs(m.beta - 0.5) > 1e-3) legend.splice(1, 0, { color: "#38bdf8", dash: [2, 2], label: zh ? "對稱 Doherty" : "Symmetric Doherty" });
+  legend.push({ color: "rgba(251,146,60,0.6)", label: zh ? "訊號功率機率分佈" : "Signal power PDF" });
+  dhLegend(ctx, legend, pad.l + 6, pad.t + 12);
+}
+
+function drawDohertyIvCanvas(m, zh) {
+  const cv = document.getElementById("dhIvCanvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height, pad = { l: 36, r: 10, t: 10, b: 30 };
+  const xMap = x => pad.l + x * (W - pad.l - pad.r);
+  const yMap = y => H - pad.b - y * (H - pad.t - pad.b);
+  dhPlotFrame(ctx, W, H, pad, zh ? "正規化輸入激勵 (輸出電壓 v)" : "Normalized drive (output voltage v)", zh ? "正規化" : "Normalized",
+    [0, 0.2, 0.4, 0.6, 0.8, 1], [0, 0.25, 0.5, 0.75, 1], xMap, yMap);
+  const xs = [];
+  for (let x = 0; x <= 1.0001; x += 0.005) xs.push(x);
+  const b = m.beta;
+  dhCurve(ctx, xs, xMap, x => yMap(Math.min(1, x / b)), "#38bdf8", 2, [5, 3]);
+  dhCurve(ctx, xs, xMap, x => yMap(x), "#f472b6", 2, [5, 3]);
+  dhCurve(ctx, xs, xMap, x => yMap(b * x), "#38bdf8", 2.5);
+  dhCurve(ctx, xs, xMap, x => yMap(Math.max(0, x - b)), "#f472b6", 2.5);
+
+  const xb = xMap(b);
+  ctx.strokeStyle = "rgba(251,146,60,0.7)";
+  ctx.setLineDash([2, 3]);
+  ctx.beginPath(); ctx.moveTo(xb, pad.t); ctx.lineTo(xb, H - pad.b); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#fb923c";
+  ctx.textAlign = "left";
+  ctx.fillText(zh ? `峰值管導通 v=β` : `peak turns on v=β`, Math.min(xb + 4, W - pad.r - 100), H - pad.b - 6);
+
+  dhLegend(ctx, [
+    { color: "#38bdf8", label: zh ? "主放電流 Im" : "Main current Im" },
+    { color: "#f472b6", label: zh ? "峰值電流 Ip" : "Peak current Ip" },
+    { color: "#38bdf8", dash: [5, 3], label: zh ? "主放電壓 Vm" : "Main voltage Vm" },
+    { color: "#f472b6", dash: [5, 3], label: zh ? "峰值電壓 Vp" : "Peak voltage Vp" }
+  ], pad.l + 6, pad.t + 12);
+}
+
+function drawDohertyLoadCanvas(m, zh) {
+  const cv = document.getElementById("dhLoadCanvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height, pad = { l: 36, r: 10, t: 10, b: 30 };
+  const yMax = 4;
+  const xMap = x => pad.l + x * (W - pad.l - pad.r);
+  const yMap = y => H - pad.b - (Math.min(y, yMax) / yMax) * (H - pad.t - pad.b);
+  dhPlotFrame(ctx, W, H, pad, zh ? "正規化輸入激勵 (輸出電壓 v)" : "Normalized drive (output voltage v)", "Z / Ropt",
+    [0, 0.2, 0.4, 0.6, 0.8, 1], [0, 1, 2, 3, 4], xMap, yMap);
+  const b = m.beta;
+  const xs = [];
+  for (let x = 0.01; x <= 1.0001; x += 0.005) xs.push(x);
+  dhCurve(ctx, xs, xMap, x => yMap(x <= b ? 1 / b : 1 / x), "#38bdf8", 2.5);
+  const xsP = xs.filter(x => x > b + 0.002);
+  if (xsP.length > 1) dhCurve(ctx, xsP, xMap, x => yMap(x * (1 - b) / (x - b)), "#f472b6", 2.5);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "10px system-ui, sans-serif";
+  const zmLow = m.rOptMain / b;
+  dhLegend(ctx, [
+    { color: "#38bdf8", label: (zh ? "主放所見 Zm: " : "Main sees Zm: ") + `${fmtOhm(zmLow)} → ${fmtOhm(m.rOptMain)} Ω` },
+    { color: "#f472b6", label: (zh ? "峰值所見 Zp: ∞ → " : "Peak sees Zp: ∞ → ") + `${fmtOhm(m.rOptPeak)} Ω` }
+  ], W - pad.r - 190, pad.t + 14);
+}
+
+function drawDohertySchematic(m, p, zh) {
+  const host = document.getElementById("dhSchematic");
+  if (!host) return;
+  const zOut = fmtOhm(m.zOutXfmr);
+  const t = zh
+    ? { split: "功分器", hyb: "(不均分)", main: "主放 AB", peak: "峰值 C", inv: "λ/4 反轉器", xf: "λ/4 轉換", dly: "λ/4", rfin: "RF 輸入", load: "50 Ω 天線" }
+    : { split: "Splitter", hyb: "(uneven)", main: "Main AB", peak: "Peak C", inv: "λ/4 inverter", xf: "λ/4 xfmr", dly: "λ/4", rfin: "RF in", load: "50 Ω antenna" };
+  host.innerHTML = `
+<svg viewBox="0 0 420 215" width="100%" role="img" aria-label="Doherty PA schematic" style="font-family:system-ui,sans-serif">
+  <g stroke="#94a3b8" stroke-width="1.5" fill="none">
+    <path d="M4,105 H14"/>
+    <path d="M80,92 H100 V50 H130"/>
+    <path d="M165,50 H190 M270,50 H320 M380,50 H398 V70"/>
+    <path d="M80,118 H100 V160 H110 M150,160 H175 M210,160 H300 V50"/>
+    <path d="M398,104 V114 M390,114 H406 M393,118 H403 M396,122 H400"/>
+  </g>
+  <rect x="14" y="80" width="66" height="50" rx="4" fill="#0f172a" stroke="#fb923c"/>
+  <text x="47" y="102" fill="#fdba74" font-size="10" text-anchor="middle">${t.split}</text>
+  <text x="47" y="116" fill="#94a3b8" font-size="9" text-anchor="middle">${m.beta === 0.5 ? "3 dB" : t.hyb}</text>
+  <text x="14" y="74" fill="#94a3b8" font-size="9">${t.rfin}</text>
+
+  <polygon points="130,32 130,68 165,50" fill="#0c4a6e" stroke="#38bdf8"/>
+  <text x="147" y="82" fill="#7dd3fc" font-size="10" text-anchor="middle">${t.main}</text>
+  <text x="147" y="24" fill="#94a3b8" font-size="9" text-anchor="middle">Ropt,m ${fmtOhm(m.rOptMain)} Ω</text>
+
+  <rect x="190" y="43" width="80" height="14" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="230" y="36" fill="#cbd5e1" font-size="9" text-anchor="middle">${t.inv} ZT=${fmtOhm(m.zT)} Ω</text>
+
+  <rect x="110" y="153" width="40" height="14" fill="#1e293b" stroke="#f472b6"/>
+  <text x="130" y="182" fill="#94a3b8" font-size="9" text-anchor="middle">${t.dly} (90°)</text>
+  <polygon points="175,142 175,178 210,160" fill="#500724" stroke="#f472b6"/>
+  <text x="192" y="194" fill="#f9a8d4" font-size="10" text-anchor="middle">${t.peak}</text>
+  <text x="192" y="135" fill="#94a3b8" font-size="9" text-anchor="middle">Ropt,p ${fmtOhm(m.rOptPeak)} Ω</text>
+
+  <circle cx="300" cy="50" r="3.5" fill="#fb923c"/>
+  <text x="306" y="78" fill="#fdba74" font-size="9">RL = ${fmtOhm(m.rL)} Ω</text>
+  <text x="200" y="108" fill="#64748b" font-size="9" text-anchor="middle">λ/4 ≈ ${m.lambdaQuarterMm.toFixed(1)} mm (εeff 3.5)</text>
+
+  <rect x="320" y="43" width="60" height="14" fill="#1e293b" stroke="#fb923c"/>
+  <text x="350" y="36" fill="#cbd5e1" font-size="9" text-anchor="middle">${t.xf} ${zOut} Ω</text>
+
+  <rect x="392" y="70" width="12" height="34" fill="#1e293b" stroke="#34d399"/>
+  <text x="386" y="138" fill="#6ee7b7" font-size="9" text-anchor="middle">${t.load}</text>
+
+  <text x="210" y="210" fill="#64748b" font-size="9" text-anchor="middle">${m.tech.name} · VDD ${p.vdd} V · ${p.freq.toFixed(2)} GHz · ${zh ? "峰值/主放" : "peak/main"} = ${m.alpha.toFixed(2)}</text>
+</svg>`;
+}
+
+function initDohertyTab() {
+  const applyPreset = key => {
+    const pr = DOHERTY_PRESETS[key];
+    if (!pr) return;
+    state.dh_peak = pr.peak; state.dh_papr = pr.papr; state.dh_ratio = pr.ratio;
+    state.dh_freq = pr.freq; state.dh_tech = pr.tech; state.dh_vdd = pr.vdd;
+    state.dh_preset = key;
+    drawDohertySimulator();
+  };
+  if (!state.dh_preset && state.dh_peak === undefined) {
+    const pr = DOHERTY_PRESETS.macro;
+    Object.assign(state, { dh_peak: pr.peak, dh_papr: pr.papr, dh_ratio: pr.ratio, dh_freq: pr.freq, dh_tech: pr.tech, dh_vdd: pr.vdd, dh_preset: "macro" });
+  }
+  const bind = (id, evt, fn) => { const el = document.getElementById(id); if (el && el.addEventListener) el.addEventListener(evt, fn); };
+  bind("btnDhPresetMacro", "click", () => applyPreset("macro"));
+  bind("btnDhPresetMmimo", "click", () => applyPreset("mmimo"));
+  bind("btnDhPresetSym", "click", () => applyPreset("sym"));
+  const onSlider = (id, key) => bind(id, "input", e => {
+    state[key] = parseFloat(e.target.value);
+    state.dh_preset = null;
+    drawDohertySimulator();
+  });
+  onSlider("sliderDhPeak", "dh_peak");
+  onSlider("sliderDhPapr", "dh_papr");
+  onSlider("sliderDhRatio", "dh_ratio");
+  onSlider("sliderDhFreq", "dh_freq");
+  bind("selDhTech", "change", e => { state.dh_tech = e.target.value; state.dh_preset = null; drawDohertySimulator(); });
+  bind("selDhVdd", "change", e => { state.dh_vdd = parseFloat(e.target.value); state.dh_preset = null; drawDohertySimulator(); });
+  initDohertyTestPanel();
+}
+
+// ============================================================================
+// Tab 12 (cont.): Die-level test flow, wafer map and final test
+// The selected die is used as the PEAKING device. Its Vth shift moves the
+// Class-C turn-on point:  v_on = beta * (1 + dVth / Voff),  Voff = Vth0 - Vgs,peak
+// Non-ideal Doherty (normalized, I_max = Vdd = 1):
+//   i_p = max(0, v - v_on);  main tries to stay linear: V_L = v, V_m = (v - i_p)/beta
+//   if V_m > 1 the main saturates: V_m = 1, V_L = beta + i_p
+//   i_m = beta * V_L ;  eta = (pi/4) * V_L^2 / (i_m + i_p)
+// ============================================================================
+const DH_DIE_TECH = {
+  ldmos: { vth0: 2.0, specHalf: 0.40, voff: 0.50, dieAreaCm2: 0.10, label: "LDMOS" },
+  gan: { vth0: -2.8, specHalf: 0.50, voff: 0.80, dieAreaCm2: 0.08, label: "GaN HEMT" }
+};
+
+const DH_BIN_COLORS = { 1: "#34d399", 2: "#fbbf24", 3: "#f87171", 4: "#a78bfa", 5: "#38bdf8" };
+
+const DH_TEST_TXT = {
+  zh: {
+    steps: ["① 晶圓針測 CP", "② PCM / 抽樣 RF", "③ 切割與封裝", "④ 成品測試 FT", "⑤ 可靠度驗證"],
+    details: [
+      "100% 晶粒以 ATE + 探針卡做 DC 參數測試：Vth (VGS(th))、Idq / gm、IDSS 汲極漏電、IGSS 閘極漏電、BVDSS 崩潰電壓、RDS(on)。GaN 另加脈衝 IV 與動態 RDS(on)（電流崩塌 / 陷阱效應）。結果形成晶圓圖並分 Bin，再以 PAT（AEC-Q001 式穩健 6σ）剔除「規格內但離群」的晶粒。為何不在晶圓上做全功率 RF？數百瓦、低於 1 Ω 的負載與散熱都無法用探針實現。",
+      "切割道上的 PCM 測試結構：以 GSG 探針量 S 參數求 fT / fmax、CV 量 Cgs / Cds / Crss；縮小尺寸的單元 (例如 1 mm 閘寬) 做脈衝負載牽引 (load-pull) 萃取模型再等比放大。這是抽樣監控製程，不是逐顆篩選。",
+      "切割後將晶粒以共晶 AuSn 或燒結銀黏晶於金屬法蘭，打線同時作為輸入 / 輸出預匹配的一部分，再封成氣腔陶瓷或塑封封裝。抽樣檢查：X-ray 黏晶空洞（空洞會提高熱阻 Rth）、打線拉力 / 推力。",
+      "封裝後放進調好的 Doherty 治具：脈衝 CW 量 Psat / P3dB 與增益、平均功率下的汲極效率、調變訊號 ACLR / EVM（無 DPD 與參考 DPD）、逐顆閘極偏壓 / Idq 校正、10:1 VSWR 全相位耐受 (ruggedness) 與熱阻 Rth。下方表格模擬所選晶粒的 FT 結果。",
+      "以抽樣批次做驗證，非量產篩選：HTRB、HTGB、HTOL / RF 壽命測試、溫度循環。LDMOS 重點是熱載子注入造成的 Idq 漂移（基地台常在現場重新校正偏壓）；GaN 重點是陷阱 / 電流崩塌與閘極劣化。"
+    ],
+    bins: { 1: "Bin1 良品", 2: "Bin2 PAT 離群", 3: "Bin3 Vth 超規", 4: "Bin4 漏電 IDSS/IGSS", 5: "Bin5 動態 RDS(on)" },
+    yield: "良率",
+    dies: "顆",
+    sel: "所選晶粒",
+    dvth: "ΔVth",
+    von: "峰值管導通點",
+    cal: "已校正 → 有效 ΔVth = 0",
+    rejected: n => `❌ 此晶粒在晶圓針測被剔除 (${n})，不會封裝，也不會進入成品測試。`,
+    patNote: "⚠️ PAT 離群晶粒：規格內但被隔離不出貨；下方僅作分析展示。",
+    effTitle: "汲極效率 vs 輸出功率 (相對標稱峰值)",
+    amTitle: "AM-AM 增益偏差 (dB) vs 輸入激勵",
+    nominal: "標稱晶粒",
+    thisDie: "所選晶粒",
+    cols: ["測試項目", "條件", "規格", "量測 (模擬)", "結果"],
+    rows: {
+      psat: ["飽和功率 Psat", "脈衝 CW"],
+      eff: ["平均汲極效率", "PAPR 調變訊號"],
+      am: ["AM-AM 增益偏差 (DPD 前)", "0 → 峰值"],
+      bias: ["閘極偏壓 / Idq 校正", "峰值管 Vgs"],
+      rug: ["耐受度 Ruggedness", "VSWR 10:1 全相位"]
+    },
+    hw: "需實體量測（本頁未模擬）",
+    pass: "PASS",
+    fail: "FAIL",
+    calDone: "已依 ΔVth 調整 Vgs",
+    calNone: "固定 Vgs（未校正）",
+    xAxis: "輸出功率回退 (dB)",
+    xDrive: "正規化輸入激勵 v"
+  },
+  en: {
+    steps: ["① Wafer probe (CP)", "② PCM / sample RF", "③ Dicing & assembly", "④ Final test (FT)", "⑤ Qualification"],
+    details: [
+      "Every die is DC-tested on ATE with a probe card: Vth (VGS(th)), Idq / gm, IDSS drain leakage, IGSS gate leakage, BVDSS breakdown, RDS(on). GaN adds pulsed IV and dynamic RDS(on) (current collapse / trapping). The results form the wafer map and bins, and PAT (AEC-Q001-style robust 6σ) removes dies that are inside spec but are outliers. Why no full-power RF on wafer? Hundreds of watts, a sub-1 Ω load and the heat cannot be handled through probes.",
+      "Scribe-line PCM structures: GSG-probed S-parameters for fT / fmax, CV for Cgs / Cds / Crss; a scaled unit cell (for example 1 mm gate width) is pulse load-pulled to extract the model, which is then scaled up. This samples the process; it is not a per-die screen.",
+      "After sawing, the die is attached to a metal flange with eutectic AuSn or sintered silver; the bond wires also form part of the input / output pre-match; the part is sealed in an air-cavity ceramic or overmolded plastic package. Sample checks: X-ray for die-attach voids (voids raise thermal resistance Rth) and wire pull / shear.",
+      "The packaged part goes into a tuned Doherty fixture: pulsed-CW Psat / P3dB and gain, drain efficiency at average power, ACLR / EVM with a modulated signal (without DPD and with a reference DPD), per-unit gate-bias / Idq calibration, 10:1 VSWR all-phase ruggedness and Rth. The table below simulates FT for the selected die.",
+      "Run on sample lots for qualification, not as a production screen: HTRB, HTGB, HTOL / RF life test, temperature cycling. For LDMOS the key mechanism is hot-carrier Idq drift (base stations often re-calibrate bias in the field); for GaN it is trapping / current collapse and gate degradation."
+    ],
+    bins: { 1: "Bin1 pass", 2: "Bin2 PAT outlier", 3: "Bin3 Vth out of spec", 4: "Bin4 leakage IDSS/IGSS", 5: "Bin5 dynamic RDS(on)" },
+    yield: "Yield",
+    dies: "dies",
+    sel: "Selected die",
+    dvth: "ΔVth",
+    von: "peak turn-on",
+    cal: "calibrated → effective ΔVth = 0",
+    rejected: n => `❌ This die was rejected at wafer probe (${n}); it is not packaged and never reaches final test.`,
+    patNote: "⚠️ PAT outlier: inside spec but quarantined and not shipped; shown below for analysis only.",
+    effTitle: "Drain efficiency vs output power (re nominal peak)",
+    amTitle: "AM-AM gain deviation (dB) vs drive",
+    nominal: "Nominal die",
+    thisDie: "Selected die",
+    cols: ["Test", "Condition", "Limit", "Measured (sim)", "Result"],
+    rows: {
+      psat: ["Saturated power Psat", "Pulsed CW"],
+      eff: ["Average drain efficiency", "PAPR-modulated signal"],
+      am: ["AM-AM gain deviation (pre-DPD)", "0 → peak"],
+      bias: ["Gate bias / Idq calibration", "Peaking Vgs"],
+      rug: ["Ruggedness", "VSWR 10:1, all phases"]
+    },
+    hw: "Needs hardware test (not modeled here)",
+    pass: "PASS",
+    fail: "FAIL",
+    calDone: "Vgs adjusted by ΔVth",
+    calNone: "Fixed Vgs (not calibrated)",
+    xAxis: "Output back-off (dB)",
+    xDrive: "Normalized drive v"
+  }
+};
+
+function dhMulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function generateDohertyWafer(opts) {
+  const tech = DH_DIE_TECH[opts.tech] || DH_DIE_TECH.ldmos;
+  const rnd = dhMulberry32(opts.seed);
+  const gauss = () => {
+    const u = Math.max(rnd(), 1e-12), v = rnd();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  };
+  const N = 21, half = N / 2, sigma = opts.sigmaMv / 1000, grad = opts.gradMv / 1000;
+  const pLeak = 1 - Math.exp(-opts.d0 * tech.dieAreaCm2);
+  const dies = [];
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const x0 = (i - half) / half, x1 = (i + 1 - half) / half;
+      const y0 = (j - half) / half, y1 = (j + 1 - half) / half;
+      const corners = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]];
+      if (!corners.every(([x, y]) => x * x + y * y < 0.97)) continue;
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      const r = Math.sqrt(cx * cx + cy * cy);
+      let vth = tech.vth0 + grad * r * r + sigma * gauss();
+      if (rnd() < 0.015) vth += (rnd() < 0.5 ? -1 : 1) * (6.5 + 2.5 * rnd()) * sigma;
+      const leak = rnd() < pLeak;
+      const dynRon = 1.05 + 0.18 * Math.pow(r, 4) + 0.03 * gauss();
+      dies.push({ i, j, r, vth, leak, dynRon, bin: 1 });
+    }
+  }
+  dies.forEach(d => {
+    if (d.leak) d.bin = 4;
+    else if (Math.abs(d.vth - tech.vth0) > tech.specHalf) d.bin = 3;
+    else if (opts.tech === "gan" && d.dynRon > 1.2) d.bin = 5;
+  });
+  // PAT: robust median +/- 6 sigma_robust (IQR / 1.349) over dies that passed the hard tests
+  const pool = dies.filter(d => d.bin === 1).map(d => d.vth).sort((a, b) => a - b);
+  const q = f => pool.length ? pool[Math.min(pool.length - 1, Math.max(0, Math.round(f * (pool.length - 1))))] : tech.vth0;
+  const median = q(0.5);
+  const sigmaRobust = Math.max((q(0.75) - q(0.25)) / 1.349, 1e-4);
+  const patLo = median - 6 * sigmaRobust, patHi = median + 6 * sigmaRobust;
+  dies.forEach(d => { if (d.bin === 1 && (d.vth < patLo || d.vth > patHi)) d.bin = 2; });
+  const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  dies.forEach(d => { counts[d.bin]++; });
+  return { N, dies, counts, median, sigmaRobust, patLo, patHi, tech };
+}
+
+function dohertyDieResponse(v, beta, von) {
+  const ip = Math.max(0, v - von);
+  let vl = v;
+  if ((v - ip) / beta > 1) vl = beta + ip;
+  vl = Math.min(vl, 1);
+  const im = beta * vl;
+  const dc = im + ip;
+  return { vl, im, ip, eta: dc > 0 ? (Math.PI / 4) * vl * vl / dc : 0 };
+}
+
+function dohertyDieMetrics(beta, von, paprDb) {
+  const pMean = Math.pow(10, -paprDb / 10);
+  const N = 600;
+  let ePout = 0, eDc = 0, maxDev = 0;
+  for (let k = 0; k < N; k++) {
+    const v0 = k / N, v1 = (k + 1) / N, v = (v0 + v1) / 2;
+    const prob = Math.exp(-(v0 * v0) / pMean) - Math.exp(-(v1 * v1) / pMean);
+    const r = dohertyDieResponse(v, beta, von);
+    ePout += prob * r.vl * r.vl;
+    eDc += prob * (r.im + r.ip);
+    if (v > 0.02) maxDev = Math.max(maxDev, Math.abs(20 * Math.log10(r.vl / v)));
+  }
+  const top = dohertyDieResponse(1, beta, von);
+  const clip = Math.exp(-1 / pMean);
+  ePout += clip * top.vl * top.vl;
+  eDc += clip * (top.im + top.ip);
+  maxDev = Math.max(maxDev, Math.abs(20 * Math.log10(top.vl)));
+  return { avgEff: eDc > 0 ? (Math.PI / 4) * ePout / eDc : 0, psatDb: 20 * Math.log10(top.vl), maxGainDevDb: maxDev };
+}
+
+function getDohertyWafer(tech) {
+  const opts = {
+    tech,
+    seed: state.dh_wafer_seed || 20261217,
+    sigmaMv: typeof state.dh_wafer_sigma === "number" ? state.dh_wafer_sigma : 35,
+    gradMv: typeof state.dh_wafer_grad === "number" ? state.dh_wafer_grad : 60,
+    d0: typeof state.dh_wafer_d0 === "number" ? state.dh_wafer_d0 : 0.5
+  };
+  const key = JSON.stringify(opts);
+  if (!state._dhWafer || state._dhWafer.key !== key) {
+    const w = generateDohertyWafer(opts);
+    w.key = key;
+    state._dhWafer = w;
+    // Default selection: the passing die with the largest Vth shift (most instructive)
+    let best = -1, bestShift = -1;
+    w.dies.forEach((d, idx) => {
+      const s = Math.abs(d.vth - w.tech.vth0);
+      if (d.bin === 1 && s > bestShift) { bestShift = s; best = idx; }
+    });
+    state.dh_sel_die = best >= 0 ? best : 0;
+  }
+  return state._dhWafer;
+}
+
+function dhWaferGeom(cv, N) {
+  const W = cv.width, R = W / 2 - 12, c = W / 2;
+  const pitch = (2 * R) / N;
+  return { c, R, pitch, x0: c - R, y0: c - R };
+}
+
+function drawDohertyTestPanel(m, p, zh) {
+  const T = DH_TEST_TXT[zh ? "zh" : "en"];
+  const step = typeof state.dh_flow_step === "number" ? state.dh_flow_step : 0;
+
+  // ---- Flow stepper ----
+  const stepsEl = document.getElementById("dhFlowSteps");
+  if (stepsEl) {
+    stepsEl.innerHTML = T.steps.map((s, k) =>
+      `<button type="button" data-dh-step="${k}" class="px-2.5 py-1 text-[11px] rounded-lg border transition-all ${k === step
+        ? "font-bold bg-violet-500/20 text-violet-200 border-violet-500/50"
+        : "font-medium text-slate-400 border-slate-700 hover:text-slate-200"}">${s}</button>` +
+      (k < T.steps.length - 1 ? `<span class="self-center text-slate-600 text-xs">→</span>` : "")).join("");
+  }
+  const detailEl = document.getElementById("dhFlowDetail");
+  if (detailEl) detailEl.innerText = T.details[step];
+
+  // ---- Wafer ----
+  const w = getDohertyWafer(p.tech);
+  const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.innerText = t; };
+  setTxt("lblDhSigma", `${(state.dh_wafer_sigma ?? 35)} mV`);
+  setTxt("lblDhGrad", `${(state.dh_wafer_grad ?? 60)} mV`);
+  setTxt("lblDhD0", `${(state.dh_wafer_d0 ?? 0.5).toFixed(1)} /cm²`);
+
+  const cv = document.getElementById("dhWaferCanvas");
+  if (cv) {
+    const ctx = cv.getContext("2d");
+    const g = dhWaferGeom(cv, w.N);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "#020617";
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath(); ctx.arc(g.c, g.c, g.R + 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#020617";
+    ctx.beginPath(); ctx.arc(g.c, g.c + g.R + 4, 6, 0, Math.PI * 2); ctx.fill();
+    const view = state.dh_wafer_view || "bin";
+    const span = w.tech.specHalf;
+    w.dies.forEach((d, idx) => {
+      let col = DH_BIN_COLORS[d.bin];
+      if (view === "vth") {
+        const t = Math.max(-1, Math.min(1, (d.vth - w.tech.vth0) / span));
+        const hue = 220 - (t + 1) * 110;
+        col = `hsl(${hue}, 75%, ${d.bin === 4 ? 25 : 55}%)`;
+      }
+      ctx.fillStyle = col;
+      ctx.fillRect(g.x0 + d.i * g.pitch + 1, g.y0 + d.j * g.pitch + 1, g.pitch - 2, g.pitch - 2);
+      if (idx === state.dh_sel_die) {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(g.x0 + d.i * g.pitch, g.y0 + d.j * g.pitch, g.pitch, g.pitch);
+      }
+    });
+    if (view === "vth") {
+      ctx.font = "9px system-ui, sans-serif";
+      ctx.fillStyle = "#94a3b8";
+      ctx.textAlign = "left";
+      ctx.fillText(`Vth ${(w.tech.vth0 - span).toFixed(2)} V`, 6, cv.height - 6);
+      ctx.textAlign = "right";
+      ctx.fillText(`${(w.tech.vth0 + span).toFixed(2)} V`, cv.width - 6, cv.height - 6);
+    }
+  }
+
+  const statsEl = document.getElementById("dhWaferStats");
+  if (statsEl) {
+    const total = w.dies.length;
+    const chips = [1, 2, 3, 4, 5]
+      .filter(b => b !== 5 || p.tech === "gan")
+      .map(b => `<span class="px-1.5 py-0.5 rounded border border-slate-700"><span style="color:${DH_BIN_COLORS[b]}">■</span> ${T.bins[b]}: ${w.counts[b]}</span>`);
+    statsEl.innerHTML = `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">${T.yield} ${(100 * w.counts[1] / total).toFixed(1)}% (${w.counts[1]}/${total} ${T.dies})</span>` +
+      chips.join("") +
+      `<span class="px-1.5 py-0.5 rounded border border-slate-700 font-mono">PAT: ${w.patLo.toFixed(3)} – ${w.patHi.toFixed(3)} V</span>`;
+  }
+
+  // ---- Selected die ----
+  const die = w.dies[state.dh_sel_die] || w.dies[0];
+  const dVth = die.vth - w.tech.vth0;
+  const cal = !!state.dh_bias_cal;
+  const dEff = cal ? 0 : dVth;
+  const von = Math.max(0.03, Math.min(0.97, m.beta * (1 + dEff / w.tech.voff)));
+  const rejected = die.bin >= 3;
+
+  const infoEl = document.getElementById("dhDieInfo");
+  if (infoEl) {
+    const lines = [
+      `${T.sel} (${die.i}, ${die.j}) · <span style="color:${DH_BIN_COLORS[die.bin]}">${T.bins[die.bin]}</span>`,
+      `Vth = ${die.vth.toFixed(3)} V · ${T.dvth} = ${dVth >= 0 ? "+" : ""}${(dVth * 1000).toFixed(0)} mV` + (p.tech === "gan" ? ` · RDS(on),dyn ×${die.dynRon.toFixed(2)}` : ""),
+      `${T.von} v_on = ${von.toFixed(3)} (β = ${m.beta.toFixed(3)})` + (cal ? ` · ${T.cal}` : "")
+    ];
+    if (rejected) lines.push(`<span class="text-rose-300">${T.rejected(T.bins[die.bin])}</span>`);
+    else if (die.bin === 2) lines.push(`<span class="text-amber-300">${T.patNote}</span>`);
+    infoEl.innerHTML = lines.join("<br>");
+  }
+
+  const nom = dohertyDieMetrics(m.beta, m.beta, p.papr);
+  const dm = dohertyDieMetrics(m.beta, von, p.papr);
+
+  // Efficiency vs output power: nominal vs selected die
+  const ec = document.getElementById("dhDieEffCanvas");
+  if (ec) {
+    const ctx = ec.getContext("2d");
+    const W = ec.width, H = ec.height, pad = { l: 36, r: 10, t: 22, b: 30 };
+    const xMin = -16, xMax = 1;
+    const xMap = x => pad.l + (Math.max(xMin, x) - xMin) / (xMax - xMin) * (W - pad.l - pad.r);
+    const yMap = y => H - pad.b - (y / 100) * (H - pad.t - pad.b);
+    dhPlotFrame(ctx, W, H, pad, T.xAxis, "η %", [-16, -12, -8, -4, 0], [0, 25, 50, 75, 100], xMap, yMap);
+    ctx.fillStyle = "#cbd5e1"; ctx.textAlign = "left"; ctx.font = "bold 10px system-ui, sans-serif";
+    ctx.fillText(T.effTitle, pad.l, 13);
+    const vs = [];
+    for (let v = 0.02; v <= 1.0001; v += 0.004) vs.push(v);
+    const plot = (vonX, color, width, dash) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+      ctx.beginPath();
+      let started = false;
+      vs.forEach(v => {
+        const r = dohertyDieResponse(v, m.beta, vonX);
+        const xDb = 20 * Math.log10(r.vl);
+        if (xDb < xMin) return;
+        const X = xMap(xDb), Y = yMap(100 * r.eta * m.realFactor);
+        if (!started) { ctx.moveTo(X, Y); started = true; } else ctx.lineTo(X, Y);
+      });
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    plot(m.beta, "#94a3b8", 1.5, [4, 3]);
+    plot(von, rejected ? "#f87171" : "#a78bfa", 2.5);
+    dhLegend(ctx, [
+      { color: "#94a3b8", dash: [4, 3], label: T.nominal },
+      { color: rejected ? "#f87171" : "#a78bfa", label: T.thisDie }
+    ], pad.l + 6, pad.t + 12);
+  }
+
+  // AM-AM gain deviation
+  const ac = document.getElementById("dhDieAmCanvas");
+  if (ac) {
+    const ctx = ac.getContext("2d");
+    const W = ac.width, H = ac.height, pad = { l: 36, r: 10, t: 22, b: 28 };
+    const yLo = -4, yHi = 1;
+    const xMap = x => pad.l + x * (W - pad.l - pad.r);
+    const yMap = y => H - pad.b - ((Math.max(yLo, Math.min(yHi, y)) - yLo) / (yHi - yLo)) * (H - pad.t - pad.b);
+    dhPlotFrame(ctx, W, H, pad, T.xDrive, "dB", [0, 0.2, 0.4, 0.6, 0.8, 1], [-4, -2, 0], xMap, yMap);
+    ctx.fillStyle = "#cbd5e1"; ctx.textAlign = "left"; ctx.font = "bold 10px system-ui, sans-serif";
+    ctx.fillText(T.amTitle, pad.l, 13);
+    ctx.strokeStyle = "rgba(52,211,153,0.5)"; ctx.setLineDash([3, 3]);
+    [-1, 1].forEach(lim => { ctx.beginPath(); ctx.moveTo(pad.l, yMap(lim)); ctx.lineTo(W - pad.r, yMap(lim)); ctx.stroke(); });
+    ctx.setLineDash([]);
+    const vs = [];
+    for (let v = 0.02; v <= 1.0001; v += 0.004) vs.push(v);
+    dhCurve(ctx, vs, xMap, v => yMap(20 * Math.log10(dohertyDieResponse(v, m.beta, von).vl / v)), rejected ? "#f87171" : "#a78bfa", 2.5);
+  }
+
+  // ---- Final test table ----
+  const ft = document.getElementById("dhFtTable");
+  if (ft) {
+    if (rejected) {
+      ft.innerHTML = `<div class="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2">${T.rejected(T.bins[die.bin])}</div>`;
+    } else {
+      const psatNom = p.peak;
+      const psatDie = p.peak + dm.psatDb;
+      const effNom = nom.avgEff * m.realFactor * 100;
+      const effDie = dm.avgEff * m.realFactor * 100;
+      const rows = [
+        { r: T.rows.psat, lim: `≥ ${(psatNom - 0.5).toFixed(1)} dBm`, val: `${psatDie.toFixed(2)} dBm`, ok: psatDie >= psatNom - 0.5 },
+        { r: T.rows.eff, lim: `≥ ${(effNom - 2).toFixed(1)} %`, val: `${effDie.toFixed(1)} %`, ok: effDie >= effNom - 2 },
+        { r: T.rows.am, lim: "≤ 1.0 dB", val: `${dm.maxGainDevDb.toFixed(2)} dB`, ok: dm.maxGainDevDb <= 1.0 },
+        { r: T.rows.bias, lim: "—", val: cal ? `${T.calDone} (${dVth >= 0 ? "+" : ""}${(dVth * 1000).toFixed(0)} mV)` : T.calNone, ok: null },
+        { r: T.rows.rug, lim: "no degradation", val: T.hw, ok: null }
+      ];
+      const head = T.cols.map(c => `<th class="px-2 py-1 font-semibold text-slate-300 border-b border-slate-700">${c}</th>`).join("");
+      const body = rows.map(x => {
+        const res = x.ok === null ? `<span class="text-slate-500">—</span>`
+          : x.ok ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">${T.pass}</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">${T.fail}</span>`;
+        return `<tr class="border-b border-slate-800"><td class="px-2 py-1 text-slate-200">${x.r[0]}</td><td class="px-2 py-1 text-slate-400">${x.r[1]}</td><td class="px-2 py-1 font-mono text-slate-400">${x.lim}</td><td class="px-2 py-1 font-mono text-slate-200">${x.val}</td><td class="px-2 py-1">${res}</td></tr>`;
+      }).join("");
+      ft.innerHTML = `<table class="w-full text-left border-collapse text-[11px]"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+  }
+}
+
+function initDohertyTestPanel() {
+  const bind = (id, evt, fn) => { const el = document.getElementById(id); if (el && el.addEventListener) el.addEventListener(evt, fn); };
+  bind("dhFlowSteps", "click", e => {
+    const btn = e.target && e.target.closest ? e.target.closest("[data-dh-step]") : null;
+    if (!btn) return;
+    state.dh_flow_step = parseInt(btn.getAttribute("data-dh-step"), 10);
+    drawDohertySimulator();
+  });
+  const onSlider = (id, key) => bind(id, "input", e => { state[key] = parseFloat(e.target.value); drawDohertySimulator(); });
+  onSlider("sliderDhSigma", "dh_wafer_sigma");
+  onSlider("sliderDhGrad", "dh_wafer_grad");
+  onSlider("sliderDhD0", "dh_wafer_d0");
+  bind("btnDhNewWafer", "click", () => { state.dh_wafer_seed = Math.floor(Math.random() * 1e9) + 1; drawDohertySimulator(); });
+  bind("selDhWaferView", "change", e => { state.dh_wafer_view = e.target.value; drawDohertySimulator(); });
+  bind("chkDhBiasCal", "change", e => { state.dh_bias_cal = !!e.target.checked; drawDohertySimulator(); });
+  bind("dhWaferCanvas", "click", e => {
+    const cv = e.currentTarget;
+    const w = state._dhWafer;
+    if (!w || !cv.getBoundingClientRect) return;
+    const rect = cv.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (cv.width / rect.width);
+    const y = (e.clientY - rect.top) * (cv.height / rect.height);
+    const g = dhWaferGeom(cv, w.N);
+    const i = Math.floor((x - g.x0) / g.pitch), j = Math.floor((y - g.y0) / g.pitch);
+    const idx = w.dies.findIndex(d => d.i === i && d.j === j);
+    if (idx >= 0) { state.dh_sel_die = idx; drawDohertySimulator(); }
+  });
+}
+
 function applyLanguage() {
   const dict = i18nData[currentLang];
   document.querySelectorAll("[data-i18n]").forEach(el => {
@@ -6980,5 +7910,6 @@ function applyLanguage() {
   initManual();
 }
 
+window.addEventListener("DOMContentLoaded", initDohertyTab);
 window.addEventListener("DOMContentLoaded", initApp);
 
