@@ -67,6 +67,12 @@
 
 9. **🎛️ 互動式阻抗匹配網路合成器、📐 動態矽片面積成本估算、🌡️ 動態 PVT 角分析 與 📄 一鍵工程規格書導出**。
 
+10. **🏗️ 基地台高功率 Doherty PA 與晶粒級測試 (Base-Station Doherty PA & Die-Level Test)**:
+    - **Doherty 設計模擬器**: 對稱 / 不對稱兩路 Doherty（尺寸比 $\alpha$、回退點 $20\log_{10}(1+\alpha)$ dB），Si LDMOS 與 GaN-on-SiC 兩種技術，預設巨型基地台 LDMOS（≈ 400 W）、5G mMIMO GaN 與對稱 Doherty。依 OFDM 訊號 PAPR 計算平均汲極效率、熱耗散、最佳尺寸比，並即時繪製效率 vs 回退、電流 / 電壓、負載調變與含阻抗的架構圖。
+    - **晶粒級測試流程**: 晶圓針測 CP → PCM / 抽樣 RF → 切割封裝 → 成品測試 FT → 可靠度驗證，五個階段皆附測試條件表（LDMOS / GaN DC 參數、動態 RDS(on)、JESD22 可靠度等）。
+    - **互動晶圓圖與分 Bin**: Vth 隨機 / 梯度、缺陷密度、PAT（穩健 6σ）與 GaN 動態 RDS(on) Bin；點選晶粒即當作峰值管，顯示 Vth 偏移對導通點、效率與 AM-AM 的影響，並可切換成品測試逐顆偏壓校正。
+    - **進階成品測試**: 3GPP 測試模型（NR-FR1-TM1.1 / TM3.1 / TM3.1a、W-CDMA TM1）經 CFR 與 Doherty 模型的時域模擬，以 FFT 量測無 DPD 與參考 DPD 的 ACLR / EVM；另有 VBW 雙音掃描與 VSWR 全相位耐受度應力圖，結果彙整為 FT PASS / FAIL 表。詳見 [使用手冊 4.11](USER_MANUAL.md#411-基地台高功率-doherty-pa-與晶粒級測試-base-station-doherty-pa--die-level-test)。
+
 ---
 
 ## 🛠️ PDK 製程庫支援 (Process Design Kit - 6 大晶圓代工節點)
@@ -102,7 +108,7 @@ rf_circuit_放大器/
 │   ├── spice_exporter.py        # SPICE 網表與 Touchstone .s2p 導出
 │   └── designer.py              # PA 主設計調度器
 ├── web/ & docs/                 # 互動式視覺化 WebApp (支援離線與 GitHub Pages)
-│   ├── index.html               # 繁中/英文、暗亮主題雙切換介面 (8 大工作階段 + 9 大分頁)
+│   ├── index.html               # 繁中/英文、暗亮主題雙切換介面 (9 大工作階段 + 12 大分頁，含基地台 Doherty PA)
 │   └── app.js                   # 純前端即時物理計算引擎與 Canvas/SVG 繪圖
 ├── examples/                    # 完整應用場景設計範例
 ├── tests/                       # 嚴格自動化測試與物理定律驗證
@@ -183,7 +189,7 @@ python -m unittest tests/test_designer.py
 # 執行 24 項全系統物理定律與 432 組矩陣稽核
 python tests/verify_all.py
 
-# 執行前端 JavaScript 數學計算驗證
+# 執行前端 JavaScript 數學計算驗證 (含 Doherty 效率、晶圓分 Bin 與 ACLR / EVM 模擬)
 node tests/verify_frontend_math.js
 ```
 

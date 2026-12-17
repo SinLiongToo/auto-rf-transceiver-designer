@@ -25,6 +25,9 @@
    - [4.6 晶片面積估算與平面佈局 (Die Area Breakdown & Floorplan)](#46-晶片面積估算與平面佈局-die-area-breakdown--floorplan)
    - [4.7 製程角 PVT 容差與敏感度分析 (PVT Corners Analysis)](#47-製程角-pvt-容差與敏感度分析-pvt-corners-analysis)
    - [4.8 模擬網表與一鍵工程規格書導出 (SPICE Decks, S2P & Full Spec Report)](#48-模擬網表與一鍵工程規格書導出-spice-decks-s2p--full-spec-report)
+   - [4.9 大訊號線性度、數位預失真與封裝熱阻可靠度 (Linearity, DPD & Thermal SOA)](#49-大訊號線性度數位預失真與封裝熱阻可靠度-linearity-dpd--thermal-soa---v140-新增)
+   - [4.10 射頻與類比濾波器及輸入/輸出訊號變化模擬器 (Filter & Signal I/O Simulator)](#410-射頻與類比濾波器及輸入輸出訊號變化模擬器-filter--signal-io-simulator---v150-新增)
+   - [4.11 基地台高功率 Doherty PA 與晶粒級測試 (Base-Station Doherty PA & Die-Level Test)](#411-基地台高功率-doherty-pa-與晶粒級測試-base-station-doherty-pa--die-level-test)
 5. [EDA 軟體整合教學 (EDA Tool Integration Guide)](#5-eda-軟體整合教學)
    - [5.1 Keysight ADS (先進設計系統) 整合](#51-keysight-ads-先進設計系統-整合)
    - [5.2 Cadence Virtuoso / Spectre 整合](#52-cadence-virtuoso--spectre-整合)
@@ -222,6 +225,136 @@ flowchart LR
   - **時域波形對比圖**：同步疊圖顯示原始複合輸入訊號 $v_{in}(t)$（灰虛線）、濾波後總輸出訊號 $v_{out}(t)$（青色粗實線），以及分解後的低頻 LF 分量（琥珀黃）與高頻 HF 分量（玫紅）。
   - **Bode 頻率響應與頻譜柱狀對比圖**：即時標示 LF、$f_0$、HF 三個頻點在 $|S_{21}(j\omega)|$ 曲線上的衰減量（dB）與相移（$\Delta\phi$），並自動合成 $50\,\Omega$ LC 梯形（Ladder）電感電容網路圖與元件清單。
 
+### 4.11 基地台高功率 Doherty PA 與晶粒級測試 (Base-Station Doherty PA & Die-Level Test)
+
+**位置**：在 `PA` 或 `Link` 工作階段點選分頁 **「🏗️ 基地台 Doherty PA」**。本分頁為獨立的教學模型，不受左側 CMOS PA 參數影響，支援中文 / EN 切換。
+
+> ⚠️ 本分頁為理想化教學模型。標示為「假設」的數值（如 AM-PM 係數、記憶效應、BVDSS、測試規格餘裕）僅為示意，實際設計請以元件原廠資料表與負載牽引 (load-pull) 資料為準。
+
+#### A. Doherty 設計模擬器
+
+**快速預設 (Presets)**：
+
+| 預設 | 峰值功率 | PAPR | 尺寸比 α | 頻率 | 技術 / VDD |
+|---|---|---|---|---|---|
+| 📡 巨型基地台 LDMOS | 56 dBm (≈ 400 W) | 8 dB | 1 : 1.5 | 2.6 GHz | Si LDMOS / 28 V |
+| 📶 5G mMIMO GaN | 44 dBm (≈ 25 W) | 8 dB | 1 : 1.5 | 3.5 GHz | GaN-on-SiC / 48 V |
+| ⚖️ 對稱 Doherty | 50 dBm (100 W) | 7 dB | 1 : 1 | 2.14 GHz | Si LDMOS / 28 V |
+
+**可調參數**：峰值輸出功率 Ppeak (37–60 dBm)、訊號 PAPR (5–11 dB)、峰值 / 主放尺寸比 α (0.5–3)、頻率 (0.6–4 GHz)、技術 (Si LDMOS / GaN-on-SiC HEMT)、汲極電壓 VDD (28 / 32 / 48 / 50 V)。
+
+**模型公式**（理想兩路 Doherty，主放 Class B、峰值管線性導通；$v$ 為正規化輸出電壓 0–1）：
+
+- 回退電壓比 $\beta = 1/(1+\alpha)$，效率峰值回退點 $= 20\log_{10}(1+\alpha)$ dB（對稱 α = 1 → -6 dB）。
+- 汲極效率：
+  - $v \le \beta$：$\eta = \dfrac{\pi}{4}\cdot\dfrac{v}{\beta}$
+  - $v > \beta$：$\eta = \dfrac{\pi}{4}\cdot\dfrac{v^2}{v(1+\beta)-\beta}$
+  - 對照組 Class B 單管：$\eta = \dfrac{\pi}{4}\,v$
+- **平均效率**：以 OFDM 類訊號的 Rayleigh 包絡分佈（平均功率 $=10^{-\text{PAPR}/10}$，於 $v=1$ 削峰）加權積分 $\bar\eta = \dfrac{\pi}{4}\dfrac{E[v^2]}{E[\text{dc}(v)]}$。
+- **實際化係數**：$\eta_{real} = \eta_{ideal}\cdot(1-k_{knee})\cdot 10^{-L/10}$，膝電壓比 $k_{knee}$：LDMOS 0.10、GaN 0.07；匹配 / 合成損耗 $L$ (dB) = 基本損耗 + 每 GHz 損耗（LDMOS 0.25 + 0.06·f、GaN 0.20 + 0.05·f）。
+- **阻抗**：合成節點 $R_L = \dfrac{[V_{DD}(1-k_{knee})]^2}{2P_{peak}}$；主放 $R_{opt,m} = Z_T = R_L/\beta$（λ/4 反轉器特性阻抗）；峰值管 $R_{opt,p} = R_L/(1-\beta)$；輸出 λ/4 轉換器 $Z = \sqrt{50\cdot R_L}$。
+- **熱耗散**：$P_{diss} = P_{avg}(1/\bar\eta - 1)$。系統也會掃描 α 找出此 PAPR 下平均效率最高的尺寸比。
+
+**結果卡片**：效率峰值回退點與 β、平均輸出功率 (dBm / W)、平均汲極效率（Doherty / Class B）、每路 PA 熱耗散與節省量。
+
+**四張圖表解讀**：
+
+1. **汲極效率 vs 輸出功率回退**：綠色實線為目前 Doherty，藍色虛線為對稱 Doherty 參考，灰色虛線為 Class B 單管；橘色長條為訊號功率機率分佈，橘色虛線為平均功率位置。效率峰值應落在機率分佈最密集的區域附近。
+2. **Doherty 架構圖**：功分器 → 主放 (AB) → λ/4 反轉器 → 合成節點 → λ/4 輸出轉換器 → 50 Ω；峰值管 (C) 前有 λ/4 (90°) 相位補償線。所有阻抗即時更新。$R_L$ 低於 3 Ω 時會提示需封裝內預匹配。
+3. **基頻電流與電壓 vs 輸入激勵**：主放電流 $I_m = \beta v$ 全程線性；峰值管於 $v=\beta$ 後導通 $I_p = v-\beta$；主放電壓在 $v=\beta$ 達到滿擺幅後維持。
+4. **負載調變**：主放所見阻抗由 $R_{opt,m}/\beta$ 降到 $R_{opt,m}$；峰值管所見阻抗由 ∞ 降到 $R_{opt,p}$。
+
+#### B. 晶粒級測試流程 (Die-Level Test Flow)
+
+點選五個流程按鈕，下方會顯示該階段的測試項目、典型條件與目的表格：
+
+| 階段 | 內容重點 |
+|---|---|
+| ① 晶圓針測 CP | LDMOS：VGS(th)、VGS(Q)、gfs、IDSS、IGSS、BVDSS、RDS(on)；GaN：夾止電壓 Vp、IDSS、閘極漏電、三端崩潰、雙脈衝動態 RDS(on)；STDF 晶圓圖、PAT、GDBN |
+| ② PCM / 抽樣 RF | GSG 探針 S 參數 (fT / fmax)、CV、小單元脈衝 load-pull、諧波 load-pull、大訊號模型萃取 |
+| ③ 切割與封裝 | AOI、黏晶 X-ray 空洞、打線拉力 (MIL-STD-883 method 2011) / 推力 (method 2019)、塑封 SAM 與 MSL (J-STD-020) |
+| ④ 成品測試 FT | 治具與 golden unit 相關性、逐顆偏壓校正、Gp / ηD、P3dB、IRL、ACLR / EVM、AM-AM / AM-PM、VBW、耐受度、Rth |
+| ⑤ 可靠度驗證 | HTRB / HTGB / HTOL (JESD22-A108)、溫度循環 (JESD22-A104)、THB / HAST、ESD (JS-001 / JS-002)、LDMOS Idq 漂移、GaN 陷阱與 Arrhenius 壽命外插 |
+
+**晶圓圖 (Wafer Map) 模型**：約 290 顆完整晶粒。每顆 Vth = 標稱值 + 中心→邊緣梯度 × $r^2$ + 隨機 σ，並有約 1.5% 機率出現 6.5–9σ 的離群值。可調：隨機 Vth σ (10–120 mV)、中心→邊緣梯度 (0–250 mV)、缺陷密度 D0 (0–3 /cm²)；「🎲 新晶圓」產生新的隨機晶圓；下拉選單切換以 Bin 或 Vth 色階顯示。
+
+| Bin | 判定 | 顏色 |
+|---|---|---|
+| Bin1 良品 | 全部通過 | 綠 |
+| Bin2 PAT 離群 | 規格內，但超出穩健中位數 ± 6σ（σ = IQR / 1.349，AEC-Q001 式） | 黃 |
+| Bin3 Vth 超規 | \|Vth − 標稱\| 超過規格（LDMOS ±0.40 V、GaN ±0.50 V） | 紅 |
+| Bin4 漏電 IDSS / IGSS | 缺陷機率 $1 - e^{-D_0 A}$ | 紫 |
+| Bin5 動態 RDS(on)（僅 GaN） | 動態 / 冷態 RDS(on) 比值 > 1.2，多發生在晶圓邊緣 | 藍 |
+
+**點選晶粒 → 對 Doherty 的影響**：所選晶粒被當作**峰值放大器**。其 Vth 偏移改變 Class C 導通點：
+
+$$v_{on} = \beta\left(1 + \frac{\Delta V_{th}}{V_{off}}\right),\quad V_{off} = V_{th0} - V_{GS,peak}\ \ (\text{LDMOS } 0.5\text{ V},\ \text{GaN } 0.8\text{ V，假設})$$
+
+- **導通太晚**（ΔVth > 0）：主放提早電壓飽和 → 增益壓縮 (AM-AM)、Psat 下降。
+- **導通太早**（ΔVth < 0）：回退區效率下降。
+- 兩張圖分別比較所選晶粒與標稱晶粒的「效率 vs 輸出功率」與「AM-AM 增益偏差 vs 輸入激勵」（±1 dB 綠色虛線為規格）。
+- 勾選 **「成品測試做逐顆閘極偏壓校正」** 後，有效 ΔVth = 0，即模擬 FT 依實測 VGS 調整峰值管偏壓。
+
+#### C. 成品測試 (FT) 結果表
+
+針測被剔除 (Bin3–5) 的晶粒顯示「不會封裝、不會進入成品測試」。其餘晶粒顯示以下項目（PAT 離群晶粒照樣模擬，但標示為隔離不出貨）：
+
+| 項目 | 規格（本頁設定） |
+|---|---|
+| 飽和功率 Psat（脈衝 CW） | ≥ Ppeak − 0.5 dB |
+| 平均汲極效率 | ≥ 標稱晶粒 − 2 個百分點 |
+| AM-AM 增益偏差（DPD 前） | ≤ 1.0 dB |
+| ACLR（參考 DPD） | ≥ 50 dB（3GPP 系統規格 45 dB + 5 dB 元件餘裕，假設） |
+| EVM（參考 DPD） | ≤ 3GPP 調變規格（QPSK 17.5%、64QAM 8%、256QAM 3.5%） |
+| ACLR（無 DPD） | 僅記錄 |
+| 視訊頻寬 VBW | 偏壓網路諧振 ≥ 3 × IBW（本模型的經驗法則） |
+| 閘極偏壓 / Idq 校正 | 顯示是否已依 ΔVth 調整 Vgs |
+| 耐受度 Ruggedness | 顯示模型最差 Vds,peak 與 BVDSS；實際需硬體測試 |
+
+#### D. 進階成品測試：ACLR / EVM、VBW、耐受度
+
+**測試訊號**（右上下拉選單）：
+
+| 訊號 | 調變 | 通道頻寬 | EVM 規格 | ACLR 規格 | 規範 |
+|---|---|---|---|---|---|
+| NR-FR1-TM1.1 | QPSK | 100 MHz | ≤ 17.5% | ≥ 45 dB | TS 38.141-1 / 38.104 |
+| NR-FR1-TM3.1 | 64QAM | 100 MHz | ≤ 8.0% | ≥ 45 dB | TS 38.141-1 / 38.104 |
+| NR-FR1-TM3.1a | 256QAM | 100 MHz | ≤ 3.5% | ≥ 45 dB | TS 38.141-1 / 38.104 |
+| W-CDMA Test Model 1, 64 DPCH | QPSK (展頻) | 5 MHz | ≤ 17.5% | ≥ 45 dB | TS 25.141 / 25.104 |
+
+**時域模擬流程**（以所選晶粒及是否校正為準）：
+
+1. 產生 OFDM 符元（2048 點 FFT、5 倍超取樣、4 個符元平均），W-CDMA 以相同頻寬的類雜訊訊號近似。
+2. **CFR 削峰**：三次「削峰 + 濾除帶外」迭代，峰值限制為分頁上方的 PAPR 設定。
+3. **PA 模型**：上述非理想 Doherty AM-AM，加上 AM-PM（峰值管導通後最大 LDMOS 12°、GaN 8°，假設）與殘餘記憶效應（LDMOS 0.003、GaN 0.006，假設；GaN 較大代表陷阱效應）。
+4. **參考 DPD**：理想靜態 AM-AM / AM-PM 反函數。它無法修正記憶效應，也無法救回超過晶粒實際 Psat 的峰值。
+5. **量測**：FFT 求頻譜；ACLR = 主通道功率 / 相鄰通道功率（同量測頻寬，偏移 ±1 個通道）；EVM 先在使用子載波上做最小平方複數增益對齊，再與理想星座點比較（包含 CFR 造成的 EVM）。
+
+**頻譜圖**：灰色為 CFR 後 PA 輸入，紅色為無 DPD，綠色為參考 DPD，黃色虛線為 45 dB 系統規格，紫色陰影為相鄰通道量測範圍。右側面板列出下 / 上 ACLR 與 EVM，綠色為通過、紅色為不通過。
+
+**VBW 雙音掃描**：IMD3 上 / 下邊帶 vs 音距（1–1000 MHz，對數軸）。汲極偏壓網路以二階諧振（Q = 4，假設）建模，在諧振頻率附近 IMD3 上升並出現上下不對稱。可調「偏壓網路諧振」(50–1000 MHz) 與「瞬時頻寬 IBW」(5–400 MHz)，諧振 ≥ 3 × IBW 判定通過。
+
+**耐受度（VSWR 全相位）**：可選 3:1、5:1、10:1、20:1。
+
+$$|\Gamma| = \frac{VSWR-1}{VSWR+1},\qquad V_{ds,peak}(\phi) = V_{DD} + V_{DD}(1-k_{knee})\,|1+\Gamma e^{j\phi}|$$
+
+（簡化：入射波固定、不計元件壓縮。）左圖為負載平面 Γ 圓（顏色代表電壓應力，紅色為超過 BVDSS），右圖為 Vds,peak vs 反射相位與 BVDSS 線。BVDSS 假設值：LDMOS 28 / 32 V → 65 V、48 / 50 V → 105 V；GaN 28 / 32 V → 100 V、48 / 50 V → 150 V。超過 BVDSS 時，LDMOS 依靠設計的雪崩耐受度存活；GaN 沒有雪崩能力，必須靠電路設計與系統保護（VSWR 偵測降功率）。
+
+#### E. 操作範例：為什麼成品測試要逐顆校正偏壓？
+
+1. 點選 **📡 巨型基地台 LDMOS** 預設，捲到「晶粒級測試流程」。
+2. 系統預設選取「通過針測、但 Vth 偏移最大」的晶粒（預設晶圓上為 +252 mV，仍在 ±400 mV 規格內）。
+3. 未勾選偏壓校正時：峰值管導通點由 β = 0.40 延後到 ≈ 0.60，Psat 下降約 2 dB、AM-AM 偏差約 3.5 dB，ACLR 即使加參考 DPD 也只有約 35 dB → **FT 不通過**。
+4. 勾選 **「成品測試做逐顆閘極偏壓校正」**：所有項目通過（256QAM 下 ACLR 約 55 dB、EVM 約 2.6%）。
+5. 切換 **GaN** 並把「中心→邊緣梯度」拉高：邊緣出現 Bin5 動態 RDS(on) 不良；GaN 的記憶效應較大，參考 DPD 後的 ACLR 比 LDMOS 低數 dB。
+
+#### F. 模型限制
+
+- 兩路 Doherty 理想電流源模型，未模擬三路 Doherty、偏移線頻寬、諧波終端與熱效應。
+- 峰值管以線性導通近似 Class C，實際導通電流不足需另以較大峰值管或不均分功分器補償。
+- 參考 DPD 為理想靜態反函數，實際 DPD（如記憶多項式）表現介於「無 DPD」與本模型之間或更好。
+- 晶圓圖、Bin 規格、FT 規格與所有標示「假設」的參數皆為教學示意，非任何廠商的實際流程。
+
 ---
 
 ## 5. EDA 軟體整合教學
@@ -259,6 +392,10 @@ flowchart LR
 
 ### Q3: 如何在低功耗物聯網 (IoT) 延長電池壽命？
 - **解答**：將工作類別（Operation Class）切換至 **Class-E** 或 **Class-F** 開關型模式。此模式下電晶體工作於零電壓切換（ZVS），理論汲極效率可突破 $75\%$，大幅壓低直流功耗。
+
+### Q4: 為什麼晶圓針測通過的 Doherty 晶粒，成品測試的 ACLR 卻不合格？
+- **解答**：針測只能做 DC 與小訊號測試，Vth 規格窗通常較寬。Doherty 峰值管偏壓在 Class C，Vth 偏移數百 mV 就會讓導通點明顯延後，使主放提早飽和、Psat 下降。超過實際 Psat 的訊號峰值會被削掉，DPD 無法救回，ACLR 因此不合格。
+- **解決方案**：在成品測試做**逐顆閘極偏壓 / Idq 校正**（記錄或雷射標記 VGS），基地台現場再做溫度補償與 Idq 再校正。可在「🏗️ 基地台 Doherty PA」分頁勾選「成品測試做逐顆閘極偏壓校正」比較前後差異（見 4.11 E 節）。
 
 ---
 
