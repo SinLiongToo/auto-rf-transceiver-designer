@@ -104,6 +104,16 @@ const i18nData = {
     dhLblIbw: "瞬時頻寬 IBW",
     dhLblVswr: "負載失配 VSWR（全相位掃描）",
     dhAdvNote: "⚠️ 模型假設：AM-PM 係數、殘餘記憶效應、偏壓網路 Q 值與 BVDSS 皆為示意值；ACLR / EVM 規格取自 3GPP TS 38.104 / TS 25.104（基地台系統級），PA 元件級目標另加 5 dB 餘裕（本頁假設）。",
+    dhDpdTitle: "數位預失真 (DPD) 簡介",
+    dhDpdLead: "DPD 在數位基頻、DAC 之前插入一個與 PA 非線性「相反」的函數：PA 增益壓縮時，DPD 預先放大；PA 相位偏移時，DPD 預先反向旋轉。兩者串接後近似線性，讓 PA 能更靠近飽和區工作（效率更高），同時仍符合 ACLR / EVM 規範。",
+    dhDpdBlkIq: "基頻 IQ", dhDpdBlkCfr: "CFR 削峰", dhDpdBlkDpd: "DPD 預失真", dhDpdBlkDac: "DAC / 升頻", dhDpdBlkPa: "Doherty PA", dhDpdBlkAnt: "天線",
+    dhDpdBlkFb: "↺ 回授路徑：耦合器 → 觀測接收機 (降頻 + ADC) → 係數估測 → 更新 DPD",
+    dhDpd1: "模型：無記憶多項式 / 查表 (LUT) 只修正 AM-AM 與 AM-PM；記憶多項式 (MP) 與廣義記憶多項式 (GMP) 加入過去取樣項，可修正偏壓網路、熱效應與 GaN 電荷捕捉造成的記憶效應；近年也有以神經網路為基礎的 DPD。",
+    dhDpd2: "學習架構：間接學習 (ILA) 以 PA 輸出訓練「後置反函數」再複製到前端；直接學習 (DLA) 直接迭代縮小輸出誤差。係數多以最小平方法求解，並定期更新以追蹤溫度、老化與功率變化。",
+    dhDpd3: "觀測頻寬：PA 的 3 階、5 階失真使頻譜擴展，觀測接收機頻寬通常需為訊號頻寬的數倍（常見約 3–5 倍）。",
+    dhDpd4: "極限：DPD 無法超越飽和功率（輸出已削頂就無從補償），因此需先以 CFR 降低 PAPR；偏壓網路共振（VBW 不足）或長時間記憶效應也會限制改善量。",
+    dhDpd5: "Doherty 特別需要 DPD：峰值管的 Class C 導通造成增益隨功率變化、AM-PM 較大。典型情況下，DPD 可把 ACLR 從約 -30 至 -35 dBc 改善到優於 -50 dBc。",
+    dhDpd6: "本頁做法：成品測試表與 ACLR 頻譜同時列出「無 DPD」與「參考 DPD」結果。參考 DPD 為理想的靜態 AM-AM / AM-PM 反函數（無記憶），殘差來自飽和削頂與殘餘記憶效應；Vth 偏移大的晶粒若未做偏壓校正，即使加上 DPD 仍可能不符規範。",
     polarTitle: "天線極化物理與圓極化波束動畫 (Antenna Polarization & 3D Wave Simulator)",
     polarSubtitle: "空間正交天線與 90° 相位延遲激發空間旋轉螺旋電磁波 (RHCP/LHCP)，展示飛行器姿態翻滾下之極化不匹配消除",
     tabSpice: "💻 網表導出 (Export)",
@@ -362,6 +372,16 @@ const i18nData = {
     dhLblIbw: "Instantaneous bandwidth IBW",
     dhLblVswr: "Load mismatch VSWR (all phases)",
     dhAdvNote: "⚠️ Model assumptions: AM-PM coefficient, residual memory, bias-network Q and BVDSS are illustrative. ACLR / EVM limits come from 3GPP TS 38.104 / TS 25.104 (base-station system level); the PA component target adds a 5 dB margin (assumed here).",
+    dhDpdTitle: "Introduction to Digital Predistortion (DPD)",
+    dhDpdLead: "DPD inserts, in digital baseband before the DAC, a function that is the inverse of the PA nonlinearity: where the PA gain compresses, DPD pre-expands; where the PA phase shifts, DPD pre-rotates the other way. The cascade is close to linear, so the PA can run nearer saturation (higher efficiency) while still meeting ACLR / EVM limits.",
+    dhDpdBlkIq: "Baseband IQ", dhDpdBlkCfr: "CFR", dhDpdBlkDpd: "DPD", dhDpdBlkDac: "DAC / up-convert", dhDpdBlkPa: "Doherty PA", dhDpdBlkAnt: "Antenna",
+    dhDpdBlkFb: "↺ Feedback path: coupler → observation receiver (down-convert + ADC) → coefficient estimation → update DPD",
+    dhDpd1: "Models: a memoryless polynomial / look-up table (LUT) corrects only AM-AM and AM-PM; the memory polynomial (MP) and generalized memory polynomial (GMP) add past-sample terms to correct memory effects from the bias network, thermal effects and GaN charge trapping. Neural-network-based DPD is also used in recent designs.",
+    dhDpd2: "Learning architectures: indirect learning (ILA) trains a post-inverse on the PA output and copies it in front of the PA; direct learning (DLA) iterates to minimize the output error directly. Coefficients are usually solved by least squares and updated periodically to track temperature, aging and power changes.",
+    dhDpd3: "Observation bandwidth: 3rd- and 5th-order distortion spreads the spectrum, so the observation receiver usually needs several times the signal bandwidth (commonly about 3–5×).",
+    dhDpd4: "Limits: DPD cannot go beyond saturated power (once the output clips there is nothing left to correct), so CFR is applied first to lower PAPR; bias-network resonance (insufficient VBW) and long-term memory effects also limit the improvement.",
+    dhDpd5: "Why Doherty needs DPD: class-C turn-on of the peaking device makes gain vary with power and AM-PM larger. Typically DPD improves ACLR from about -30 to -35 dBc to better than -50 dBc.",
+    dhDpd6: "On this page: the final-test table and the ACLR spectrum show both \"no DPD\" and \"reference DPD\" results. The reference DPD is an ideal static (memoryless) AM-AM / AM-PM inverse; the residual comes from clipping at saturation and residual memory. A die with a large Vth shift and no bias calibration may still fail even with DPD.",
     polarTitle: "Antenna Polarization Physics & 3D Helical Wave Simulator",
     polarSubtitle: "Superposition of orthogonal Ex/Ey with 90° phase delay generating 3D circular polarization (RHCP/LHCP) and eliminating aircraft tilt mismatch",
     tabSpice: "💻 Netlist Export",
@@ -7725,6 +7745,7 @@ function drawDohertyTestPanel(m, p, zh) {
     const body = tb.rows.map(r => `<tr class="border-b border-slate-800/70 align-top"><td class="px-2 py-1 text-violet-200 font-medium">${r[0]}</td><td class="px-2 py-1 text-slate-300">${r[1]}</td><td class="px-2 py-1 text-slate-400">${r[2]}</td></tr>`).join("");
     detailEl.innerHTML = `<p class="mb-2 text-slate-300">${tb.intro}</p><div class="overflow-x-auto"><table class="w-full text-left border-collapse text-[11px]"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
   }
+  drawDohertyHvInfo(zh);
 
   // ---- Wafer ----
   const w = getDohertyWafer(p.tech);
@@ -7927,6 +7948,90 @@ function initDohertyTestPanel() {
 // Tab 12 (cont.): detailed per-step test conditions + advanced final test
 // (modulated ACLR / EVM with and without reference DPD, VBW sweep, ruggedness)
 // ============================================================================
+// ---- Wafer-probe high-voltage method + tester / SMU overview (shown under the flow detail) ----
+const DH_HV_TXT = {
+  zh: {
+    title: "晶圓針測如何施加 28 V 以上的高電壓？可用哪些測試機台？",
+    methodTitle: "施加高電壓的方法",
+    method: [
+      "<b>高電壓與大電流不同時出現</b>：IDSS（VDS = 28–50 V、VGS = 0）與 BVDSS（升壓到 65–150 V）只流 nA–mA；需要大電流的 RDS(on) 卻在 1 V 以下且以 µs 脈衝量測。例如 50 V × 1 µA = 50 µW，探針卡完全承受得了；這也是全功率 RF 無法在晶圓上做的原因。",
+      "<b>專用高壓 SMU</b>：一般 ATE 數位腳只有數伏，需要高壓源量測單元 (SMU) 或 ATE 的高壓選配卡；以 Kelvin (force / sense) 連接與 guard 三軸線 (triax)，避免線材與載台漏電蓋過 nA 級 IDSS。",
+      "<b>載台 (chuck) 就是源極</b>：LDMOS 源極經 sinker 接到基板，晶圓背面金屬即源極；GaN-on-SiC 通常也以穿孔 (via) 把源極接到背面。導電載台當作源極 / 地，探針只接閘極與汲極 pad，高壓出現在汲極針與載台之間。載台需良好絕緣，高溫漏電測試則用加熱載台。",
+      "<b>限流保護</b>：設定小的電流上限（例如約 1 mA/mm 閘寬）並逐步升壓，以達到限流時的電壓作為 BVDSS，不燒毀晶粒；限流觸發時電源須快速關斷，避免電弧熔損探針。",
+      "<b>LDMOS vs GaN</b>：LDMOS 可承受小電流雪崩，常直接升壓到崩潰；GaN 沒有雪崩能力，崩潰即損壞，量產多做 go/no-go：施加保證最小電壓並確認漏電低於上限，完整崩潰電壓只在抽樣或 PCM 結構上量。",
+      "<b>電弧</b>：28–150 V 時，鈍化層完整、pad 間距正常通常沒問題；數百伏到 kV（功率 GaN / SiC）才需乾燥 N₂ 吹拂、晶圓表面絕緣液、加大間距與放慢升壓。",
+      "<b>GaN 動態 RDS(on)</b>：先在 VDS = 48–50 V 關態施加應力，再於 µs 內導通並立刻量 RDS(on)，需要快速開關電路、專用動態 RDS(on) 測試機或脈衝 IV 系統。",
+      "<b>安全</b>：探針台上蓋關閉才允許輸出高壓（安全互鎖），並使用額定電壓足夠的線材與高壓警示。"
+    ],
+    smuTitle: "常見 SMU / 測試機台的電壓額定",
+    cols: ["儀器", "類型", "最大電壓", "最大電流", "適用"],
+    rows: [
+      ["Keithley 2450", "單通道 SMU", "±200 V", "1 A DC", "Vth、IDSS、28 / 50 V 級 BVDSS 保證值"],
+      ["Keithley 2636B (2600B 系列)", "雙通道 SMU", "±200 V", "1.5 A DC / 10 A 脈衝", "多台 SMU 組機架，做小量晶圓針測"],
+      ["Keysight B2902B", "雙通道 SMU", "±210 V", "3 A DC / 10.5 A 脈衝", "同上"],
+      ["Keysight B1500A (HPSMU)", "參數分析儀", "±200 V", "1 A", "元件特性、PCM、CV"],
+      ["Keithley 2470 / 2410", "高壓 SMU", "±1100 V", "1 A", "GaN 實際崩潰電壓、高壓漏電"],
+      ["Keithley 2657A", "高壓 SMU", "±3000 V", "120 mA (180 W)", "功率元件崩潰、高壓漏電"],
+      ["Keysight B1505A / B1506A", "功率元件分析儀", "3 kV（B1505A 加 UHVU 可到 10 kV）", "最高 1500 A 脈衝（選配模組）", "功率元件完整 IV / CV 特性"],
+      ["Keysight 4080 系列", "參數測試機", "依 SMU 配置", "依 SMU 配置", "切割道 PCM 量產監控"],
+      ["Teradyne ETS-88 / ETS-364", "類比 / 分立元件 ATE", "依高壓選配", "依選配", "100% 晶圓針測（量產）"],
+      ["Advantest CREA", "功率半導體測試機", "高壓（kV 級，依型號）", "大電流（依型號）", "SiC / GaN 靜態與動態測試"],
+      ["Advantest V93000", "SoC ATE", "依 DC / 電源卡", "依選配", "可做，但對 3 端分立元件通常太大"],
+      ["AMCAD / Maury / Focus", "脈衝 IV、load-pull", "依系統", "依系統", "GaN 陷阱、動態 RDS(on)、模型萃取（非量產篩選）"]
+    ],
+    pick: "選擇建議：RF 功率電晶體的保證值（BVDSS 65–150 V）用 200 V 級 SMU 即可；若要量 GaN 的實際崩潰電壓（可能高於 200 V）或需要更多餘裕，改用 1100 V 或 3 kV 級。最大電流只在低電壓時可得，高電壓時電流受功率上限限制。",
+    note: "⚠️ 表中額定值為各型號公開資料的概略值，ATE 的高壓能力依選配卡而定；選購前請以原廠最新資料表確認。各家 RF 功率元件廠（包括 Ampleon）實際使用哪些測試機台通常不公開。"
+  },
+  en: {
+    title: "How does wafer probe apply 28 V or more? Which testers can be used?",
+    methodTitle: "How the high voltage is applied",
+    method: [
+      "<b>High voltage and high current never occur together</b>: IDSS (VDS = 28–50 V, VGS = 0) and BVDSS (ramp to 65–150 V) draw only nA–mA, while RDS(on), which needs high current, runs below 1 V with µs pulses. For example 50 V × 1 µA = 50 µW, easy for a probe card. This is also why full-power RF cannot be done on the wafer.",
+      "<b>Dedicated high-voltage SMUs</b>: normal ATE digital pins handle only a few volts, so you need high-voltage source-measure units (SMUs) or HV option cards on the ATE. Use Kelvin (force / sense) connections and guarded triax cables so cable and chuck leakage does not swamp nA-level IDSS.",
+      "<b>The chuck is the source</b>: in LDMOS the source connects to the substrate through a sinker, so the backside metal is the source; GaN-on-SiC usually brings the source to the back through vias. The conductive chuck acts as source / ground and needles touch only the gate and drain pads, so the high voltage appears between the drain needle and the chuck. The chuck needs good isolation, and a hot chuck is used for high-temperature leakage tests.",
+      "<b>Current compliance</b>: set a low current limit (for example about 1 mA/mm of gate width) and ramp the voltage; BVDSS is the voltage where the limit is reached, without destroying the die. When the limit trips the source must shut off quickly so an arc does not damage the needles.",
+      "<b>LDMOS vs GaN</b>: LDMOS survives small avalanche currents, so ramping to breakdown is common. GaN has no avalanche capability and breakdown destroys it, so production usually does go/no-go: apply the guaranteed minimum voltage and check leakage stays below the limit. Full breakdown is measured only on sample devices or PCM structures.",
+      "<b>Arcing</b>: at 28–150 V, intact passivation and normal pad spacing are usually fine. At hundreds of volts to kV (power GaN / SiC), you need a dry N₂ purge, insulating liquid on the wafer, larger spacing and slower ramps.",
+      "<b>GaN dynamic RDS(on)</b>: stress the device off at VDS = 48–50 V, switch it on within µs and measure RDS(on) at once. This needs a fast switching circuit, a dedicated dynamic RDS(on) tester or a pulsed-IV system.",
+      "<b>Safety</b>: the prober interlock allows high voltage only with the cover closed; use cables rated for the voltage and HV warning labels."
+    ],
+    smuTitle: "Voltage ratings of common SMUs / testers",
+    cols: ["Instrument", "Type", "Max voltage", "Max current", "Use"],
+    rows: [
+      ["Keithley 2450", "1-channel SMU", "±200 V", "1 A DC", "Vth, IDSS, guaranteed BVDSS of 28 / 50 V parts"],
+      ["Keithley 2636B (2600B series)", "2-channel SMU", "±200 V", "1.5 A DC / 10 A pulsed", "SMU rack for low-volume wafer probe"],
+      ["Keysight B2902B", "2-channel SMU", "±210 V", "3 A DC / 10.5 A pulsed", "Same as above"],
+      ["Keysight B1500A (HPSMU)", "Parameter analyzer", "±200 V", "1 A", "Device characterization, PCM, CV"],
+      ["Keithley 2470 / 2410", "High-voltage SMU", "±1100 V", "1 A", "Actual GaN breakdown, high-voltage leakage"],
+      ["Keithley 2657A", "High-voltage SMU", "±3000 V", "120 mA (180 W)", "Power-device breakdown, HV leakage"],
+      ["Keysight B1505A / B1506A", "Power device analyzer", "3 kV (B1505A up to 10 kV with UHVU)", "Up to 1500 A pulsed (optional modules)", "Full IV / CV of power devices"],
+      ["Keysight 4080 series", "Parametric tester", "Per SMU configuration", "Per SMU configuration", "Production PCM monitoring of scribe-line structures"],
+      ["Teradyne ETS-88 / ETS-364", "Analog / discrete ATE", "Per HV option", "Per option", "100% wafer probe (production)"],
+      ["Advantest CREA", "Power-semiconductor tester", "High voltage (kV class, per model)", "High current (per model)", "SiC / GaN static and dynamic tests"],
+      ["Advantest V93000", "SoC ATE", "Per DC / power cards", "Per option", "Possible, but usually oversized for a 3-terminal discrete"],
+      ["AMCAD / Maury / Focus", "Pulsed IV, load-pull", "Per system", "Per system", "GaN trapping, dynamic RDS(on), model extraction (not production sort)"]
+    ],
+    pick: "How to choose: the guaranteed values of RF power transistors (BVDSS 65–150 V) need only a 200 V-class SMU. To measure the actual breakdown of GaN (which can exceed 200 V) or for more margin, use a 1100 V or 3 kV class unit. Maximum current is available only at low voltage; at high voltage the current is limited by the power rating.",
+    note: "⚠️ Ratings are approximate values from public model data, and ATE high-voltage capability depends on the option cards; check the vendor's current datasheets before buying. Which testers RF power suppliers (including Ampleon) use in production is generally not published."
+  }
+};
+
+function drawDohertyHvInfo(zh) {
+  const el = document.getElementById("dhWtHv");
+  if (!el) return;
+  const T = DH_HV_TXT[zh ? "zh" : "en"];
+  const li = T.method.map(m => `<li>${m}</li>`).join("");
+  const head = T.cols.map(c => `<th class="px-2 py-1 font-semibold text-slate-300 border-b border-slate-700 whitespace-nowrap">${c}</th>`).join("");
+  const body = T.rows.map(r => `<tr class="border-b border-slate-800/70 align-top"><td class="px-2 py-1 text-violet-200 font-medium whitespace-nowrap">${r[0]}</td><td class="px-2 py-1 text-slate-400">${r[1]}</td><td class="px-2 py-1 text-amber-200 font-mono">${r[2]}</td><td class="px-2 py-1 text-slate-300">${r[3]}</td><td class="px-2 py-1 text-slate-400">${r[4]}</td></tr>`).join("");
+  el.innerHTML =
+    `<strong class="block text-xs text-amber-300 mb-2">${T.title}</strong>` +
+    `<div class="space-y-3">` +
+      `<div><div class="text-[11px] font-semibold text-slate-200 mb-1">${T.methodTitle}</div><ul class="list-disc pl-4 space-y-1 text-slate-400">${li}</ul></div>` +
+      `<div><div class="text-[11px] font-semibold text-slate-200 mb-1">${T.smuTitle}</div><div class="overflow-x-auto"><table class="w-full text-left border-collapse text-[10px]"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>` +
+      `<p class="mt-2 text-slate-300">${T.pick}</p><p class="mt-1 text-[10px] text-slate-500">${T.note}</p></div>` +
+    `</div>`;
+}
+
 const DH_STEP_TABLES = {
   zh: [
     {
