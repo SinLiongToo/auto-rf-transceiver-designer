@@ -7033,6 +7033,111 @@ function initManual() {
           </div>
         </div>
       `;
+    } else if (activeManualSection === "doherty") {
+      const card = (title, body, color = "text-orange-300") => `
+          <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+            <div class="font-bold ${color} text-xs mb-1.5">${title}</div>
+            <div class="text-slate-300 text-[11px] leading-relaxed">${body}</div>
+          </div>`;
+      const ul = items => `<ul class="list-disc pl-4 space-y-1">${items.map(i => `<li>${i}</li>`).join("")}</ul>`;
+      const T = isZh ? {
+        introTitle: "🏗️ 基地台 Doherty PA 分頁在做什麼？",
+        intro: "這個分頁模擬巨型基地台與 5G 大規模 MIMO 的高功率 Doherty 功率放大器（LDMOS / GaN），並示範晶粒從晶圓針測到成品測試的完整流程。點下方按鈕或頂部的「🏗️ 基地台 Doherty PA」分頁即可開啟。",
+        open: "🏗️ 開啟 Doherty 分頁",
+        c1t: "1. Doherty 設計模擬器",
+        c1: ul([
+          "<b>預設</b>：巨型基地台 LDMOS、5G mMIMO GaN、對稱 Doherty；也可自行調整峰值功率、PAPR、峰值 / 主放尺寸比 α、頻率、技術與 VDD。",
+          "<b>回退與效率</b>：β = 1/(1+α)，效率峰值在 20·log(1+α) dB 回退（對稱 α = 1 為 6 dB）。卡片比較 Doherty 與 Class B 在 OFDM（Rayleigh 包絡）下的平均效率。",
+          "<b>阻抗</b>：R_L = (VDD·(1−k))² / (2·Ppeak)，主放與峰值管最佳負載、λ/4 反轉器 Z_T 與輸出變壓器阻抗一併列出。",
+          "<b>圖表</b>：效率 vs 回退、主 / 峰值電流、負載調變曲線與架構示意圖。"
+        ]),
+        c2t: "2. 晶粒級測試流程與晶圓圖",
+        c2: ul([
+          "流程 ① 晶圓針測 CP → ② PCM / 抽樣 RF → ③ 切割與封裝 → ④ 成品測試 FT → ⑤ 可靠度驗證；點選每一步可看詳細測試條件表。",
+          "<b>晶圓圖</b>：約 293 顆晶粒，可調 Vth 標準差、徑向梯度與缺陷密度 D0。Bin1 良品、Bin2 PAT 離群、Bin3 Vth 超規、Bin4 漏電、Bin5 GaN 動態 RDS(on)。",
+          "<b>點選晶粒</b>：所選晶粒當作峰值管，Vth 偏移改變 Class C 導通點。導通太晚 → 主放提早飽和、Psat 下降；導通太早 → 回退效率下降。",
+          "<b>偏壓校正</b>：勾選「成品測試做逐顆閘極偏壓校正」即可比較校正前後。",
+          "<b>高電壓與測試機台</b>：說明晶圓針測如何施加 28 V 以上（高壓 SMU、載台即源極、限流），並列出常見 SMU / ATE 的電壓額定。"
+        ]),
+        c3t: "3. 成品測試 (FT) 與進階測試",
+        c3: ul([
+          "<b>FT 表</b>：Psat、平均功率效率、AM-AM、ACLR（有 / 無 DPD）、EVM、VBW、偏壓校正與耐受度，逐項顯示規格與通過 / 不通過。",
+          "<b>ACLR / EVM</b>：選 NR-FR1-TM1.1 / TM3.1 / TM3.1a 或 W-CDMA TM1；時域模擬 OFDM → CFR → Doherty AM-AM / AM-PM → FFT。規格 ACLR ≥ 45 dB（3GPP TS 38.104），PA 目標另加 5 dB。",
+          "<b>VBW</b>：雙音 IMD3 vs 音距；偏壓網路諧振 ≥ 3 × 瞬時頻寬 (IBW) 判定通過。",
+          "<b>耐受度</b>：3:1 至 20:1 VSWR 全相位，檢查汲極峰值電壓是否超過 BVDSS。"
+        ]),
+        c4t: "4. 數位預失真 (DPD)",
+        c4: "DPD 在數位基頻插入 PA 非線性的反函數，使串接後近似線性。分頁內的「DPD 簡介」說明訊號鏈、MP / GMP 模型、間接 / 直接學習與極限。本頁的參考 DPD 是無記憶的理想反函數：它無法救回超過 Psat 的峰值，也無法修正記憶效應。",
+        c5t: "5. 建議操作：為什麼要逐顆校正偏壓？",
+        c5: ul([
+          "選 LDMOS 預設，在晶圓圖上點一顆 ΔVth 約 +250 mV 的 Bin1 良品（預設已選好一顆）。",
+          "不勾校正：FT 表中 Psat、AM-AM 與 ACLR（DPD 後）不合格——晶圓針測通過，成品測試卻失敗。",
+          "勾選校正：有效 ΔVth = 0，所有項目通過。這就是量產 FT 逐顆調整閘極偏壓的原因。"
+        ]),
+        c6t: "⚠️ 模型限制",
+        c6: "本分頁為理想化教學模型：AM-PM 係數、記憶效應、偏壓網路 Q、BVDSS 與 SMU 額定皆為示意或概略值。實際設計請以元件原廠資料表、load-pull 資料與量測為準。詳見 USER_MANUAL.md 第 4.11 節。"
+      } : {
+        introTitle: "🏗️ What does the Base-Station Doherty PA tab do?",
+        intro: "This tab simulates high-power Doherty power amplifiers (LDMOS / GaN) for macro base stations and 5G massive MIMO, and walks a die through the full flow from wafer probe to final test. Use the button below or the \"🏗️ Base-Station Doherty PA\" tab at the top to open it.",
+        open: "🏗️ Open the Doherty tab",
+        c1t: "1. Doherty design simulator",
+        c1: ul([
+          "<b>Presets</b>: macro LDMOS, 5G mMIMO GaN and symmetric Doherty; you can also set peak power, PAPR, peaking / main size ratio α, frequency, technology and VDD.",
+          "<b>Backoff and efficiency</b>: β = 1/(1+α), with the efficiency peak at 20·log(1+α) dB backoff (6 dB for symmetric α = 1). The cards compare Doherty and Class B average efficiency for OFDM (Rayleigh envelope).",
+          "<b>Impedances</b>: R_L = (VDD·(1−k))² / (2·Ppeak); the optimum main and peaking loads, the λ/4 inverter Z_T and the output transformer impedance are listed.",
+          "<b>Charts</b>: efficiency vs backoff, main / peaking currents, load modulation and a block schematic."
+        ]),
+        c2t: "2. Die-level test flow and wafer map",
+        c2: ul([
+          "Flow ① wafer probe (CP) → ② PCM / sample RF → ③ dicing and assembly → ④ final test (FT) → ⑤ reliability; click each step for a table of test conditions.",
+          "<b>Wafer map</b>: about 293 dies, with adjustable Vth sigma, radial gradient and defect density D0. Bin1 pass, Bin2 PAT outlier, Bin3 Vth out of spec, Bin4 leakage, Bin5 GaN dynamic RDS(on).",
+          "<b>Click a die</b>: the selected die is used as the peaking device, and its Vth shift moves the class-C turn-on point. Late turn-on → the main device saturates early and Psat drops; early turn-on → backoff efficiency drops.",
+          "<b>Bias calibration</b>: tick \"Per-unit gate-bias calibration at final test\" to compare before and after.",
+          "<b>High voltage and testers</b>: explains how wafer probe applies 28 V or more (HV SMUs, chuck as source, current compliance) and lists voltage ratings of common SMUs / ATE."
+        ]),
+        c3t: "3. Final test (FT) and advanced tests",
+        c3: ul([
+          "<b>FT table</b>: Psat, average-power efficiency, AM-AM, ACLR (with / without DPD), EVM, VBW, bias calibration and ruggedness, each with its limit and pass / fail.",
+          "<b>ACLR / EVM</b>: choose NR-FR1-TM1.1 / TM3.1 / TM3.1a or W-CDMA TM1; time-domain simulation OFDM → CFR → Doherty AM-AM / AM-PM → FFT. Limit ACLR ≥ 45 dB (3GPP TS 38.104); the PA target adds 5 dB.",
+          "<b>VBW</b>: two-tone IMD3 vs tone spacing; passes when the bias-network resonance ≥ 3 × instantaneous bandwidth (IBW).",
+          "<b>Ruggedness</b>: 3:1 to 20:1 VSWR over all phases, checking whether the peak drain voltage exceeds BVDSS."
+        ]),
+        c4t: "4. Digital predistortion (DPD)",
+        c4: "DPD inserts the inverse of the PA nonlinearity in digital baseband so the cascade is close to linear. The \"DPD introduction\" panel in the tab covers the signal chain, MP / GMP models, indirect / direct learning and limits. The page's reference DPD is an ideal memoryless inverse: it cannot recover peaks above Psat or correct memory effects.",
+        c5t: "5. Suggested walkthrough: why calibrate bias per die?",
+        c5: ul([
+          "Choose the LDMOS preset and pick a Bin1 (pass) die with ΔVth around +250 mV on the wafer map (one is selected by default).",
+          "Without calibration: Psat, AM-AM and ACLR (after DPD) fail in the FT table — the die passed wafer probe but fails final test.",
+          "With calibration: effective ΔVth = 0 and every item passes. This is why production FT adjusts the gate bias of each device."
+        ]),
+        c6t: "⚠️ Model limitations",
+        c6: "This tab is an idealized teaching model: the AM-PM coefficient, memory effects, bias-network Q, BVDSS and SMU ratings are illustrative or approximate. For real designs, use the device datasheets, load-pull data and measurements. See section 4.11 of USER_MANUAL.md."
+      };
+      contentArea.innerHTML = `
+        <div class="space-y-3.5">
+          <div class="p-4 rounded-xl bg-orange-950/30 border border-orange-500/30">
+            <h4 class="text-sm font-bold text-orange-300 mb-1.5">${T.introTitle}</h4>
+            <p class="text-slate-300 leading-relaxed text-[11px]">${T.intro}</p>
+            <button type="button" id="manualOpenDohertyBtn" class="mt-2.5 px-3 py-1.5 rounded-lg bg-orange-500/20 text-orange-200 border border-orange-500/40 text-[11px] font-bold hover:bg-orange-500/30 transition-all">${T.open}</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            ${card(T.c1t, T.c1)}
+            ${card(T.c2t, T.c2)}
+            ${card(T.c3t, T.c3)}
+            ${card(T.c4t, `<p>${T.c4}</p>`, "text-cyan-300")}
+          </div>
+          ${card(T.c5t, T.c5, "text-emerald-300")}
+          ${card(T.c6t, `<p>${T.c6}</p>`, "text-slate-400")}
+        </div>
+      `;
+      document.getElementById("manualOpenDohertyBtn")?.addEventListener("click", () => {
+        const tabBtn = document.getElementById("tabBtn12");
+        if (!tabBtn) return;
+        if (tabBtn.classList.contains("hidden")) document.getElementById("sessionPaBtn")?.click();
+        tabBtn.click();
+        document.getElementById("closeManualBtn")?.click();
+        document.getElementById("tabContent12")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     } else if (activeManualSection === "faq") {
       contentArea.innerHTML = isZh ? `
         <div class="space-y-3.5">
@@ -7057,6 +7162,13 @@ function initManual() {
               可以！本系統之 WebApp 為純前端靜態架構，無須安裝 Node.js 或後端伺服器，直接以瀏覽器開啟 <code>web/index.html</code> 即可在完全離線環境下進行高精度物理合成與 SPICE 導出。
             </p>
           </div>
+          <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+            <div class="font-bold text-amber-300 text-xs mb-1">Q4: 為什麼晶圓針測通過的 Doherty 晶粒，成品測試的 ACLR 卻不合格？</div>
+            <p class="text-slate-300 text-[11px] leading-relaxed">
+              針測只做 DC 與小訊號測試，Vth 規格窗較寬。Doherty 峰值管偏壓在 Class C，Vth 偏移數百 mV 就會讓導通點明顯延後，使主放提早飽和、Psat 下降；超過實際 Psat 的峰值會被削掉，DPD 無法救回，ACLR 因此不合格。<br>
+              <b>處置方案：</b>成品測試做逐顆閘極偏壓 / Idq 校正。可在「🏗️ 基地台 Doherty PA」分頁勾選偏壓校正比較前後差異（見本手冊第 5 節）。
+            </p>
+          </div>
         </div>
       ` : `
         <div class="space-y-3.5">
@@ -7079,6 +7191,13 @@ function initManual() {
             <div class="font-bold text-amber-300 text-xs mb-1">Q3: Can this tool run completely offline?</div>
             <p class="text-slate-300 text-[11px] leading-relaxed">
               Yes! The AutoRF WebApp is 100% client-side with zero backend dependencies. Simply open <code>web/index.html</code> in any modern browser to synthesize designs and export SPICE decks offline.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+            <div class="font-bold text-amber-300 text-xs mb-1">Q4: Why does a Doherty die that passed wafer probe fail ACLR at final test?</div>
+            <p class="text-slate-300 text-[11px] leading-relaxed">
+              Wafer probe runs only DC and small-signal tests, and its Vth window is wide. The Doherty peaking device is biased in class C, so a Vth shift of a few hundred mV clearly delays its turn-on: the main device saturates early and Psat drops. Peaks above the actual Psat are clipped, DPD cannot recover them, and ACLR fails.<br>
+              <b>Fix:</b> calibrate the gate bias / Idq of each device at final test. In the "🏗️ Base-Station Doherty PA" tab, tick bias calibration to compare before and after (see section 5 of this manual).
             </p>
           </div>
         </div>
