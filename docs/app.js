@@ -8775,7 +8775,14 @@ const DH_RTH_TIM = {
 const DH_RTH_GUIDES = {
   zh: {
     testTitle: "🔬 高功率 PA 熱阻 (Rth) 如何測試？",
-    testIntro: "Rth = (Tj − Tref) / Pdiss。不同方法量到的「結溫」意義不同（平均結溫 vs 閘極局部峰值通道溫度），因此各廠資料表的 Rth 必須連同量測方法一起判讀。",
+    testIntro: "Rth = (Tj − Tref) / Pdiss。封裝後不開蓋也能用「電氣法」量測 Rth（JEDEC JESD51-1 / JESD51-14 標準）；不同方法量到的「結溫」意義不同（整顆平均 Tj vs 閘極局部峰值 Tch），因此資料表 Rth 必須連同量測方法一起判讀。",
+    elecTitle: "⚡ 可以純用「電氣測試」量 Rth 嗎？可以——這是封裝成品的業界標準！",
+    elecSteps: [
+      "<b>四步驟流程 (TSEP 溫度敏感電性參數)</b>：① 控溫校正 K-factor（小電流不自熱，量 ΔTj/ΔV，二極體典型約 −1.5 至 −2.5 mV/°C）→ ② 施加已知 DC 加熱功率 PH → ③ 10–50 µs 內快速切換回小電流感測，記錄冷卻曲線 Zth(t) → ④ 依 JESD51-14 做「塗導熱膏 vs 乾片」雙介面量測，分岔點即為 Rth,jc，結構函數可定位空洞層。",
+      "<b>LDMOS vs GaN 採用的 TSEP</b>：<b>Si LDMOS</b> 直接用體二極體順偏電壓 VSD（或低電流 VGS），線性度佳、重複性高；<b>GaN-on-SiC HEMT 沒有體二極體</b>，改用 Schottky 閘極順偏 VGS（0.1–1 mA）或線性區 RDS(on) / IDS，但用 RDS(on) 時須避開高 VDS 應力後的電荷捕捉（動態 RDS(on)）干擾冷卻曲線。",
+      "<b>量產 ATE 快速電氣篩選</b>：產線以 10–100 ms 短脈衝量 ΔVSD / ΔVGS——熱波在 10–50 ms 剛好抵達黏晶層，大空洞會立刻造成 ΔTj 飆升，達成 100% 非破壞線上篩選。",
+      "<b>電氣法的唯一盲點（為何仍需光學法）</b>：TSEP 量到的是所有閘極指並聯的<b>平均結溫</b>；高功率密度 GaN 中心指尖的峰值通道溫度 Tch 可比電氣平均高出 <b>20–40 °C</b>，故研發仍會搭配 Micro-IR / Micro-Raman 與 3D FEA 校正兩者對應關係。"
+    ],
     testCols: ["量測方法", "原理與封裝需求", "空間解析度", "適用情境與限制"],
     testRows: [
       ["電氣法 / 暫態雙介面 (JESD51-14, 如 T3Ster)", "利用溫度敏感電性參數 TSEP（LDMOS 體二極體 VSD 或低電流 VGS；GaN 閘極順偏 VGS 或 RDS(on)）先校正 K-factor，加熱後切換量冷卻曲線 Zth(t)。比較「塗導熱膏」與「無導熱膏」兩條曲線的分岔點即為 Rth,jc。不需開蓋。", "整顆晶粒平均（無空間分布）", "標準 Rth,jc 定義與結構函數 (Structure Function) 診斷：可直接區分是「黏晶空洞」還是「導熱膏」不良；但對多指 GaN 會低估閘極局部峰值溫度。"],
@@ -8796,7 +8803,14 @@ const DH_RTH_GUIDES = {
   },
   en: {
     testTitle: "🔬 How is High-Power PA Thermal Resistance (Rth) Tested?",
-    testIntro: "Rth = (Tj − Tref) / Pdiss. Different methods measure different \"junction\" temperatures (die-averaged Tj vs localized peak channel Tch), so datasheet Rth values must always be read alongside the measurement method.",
+    testIntro: "Rth = (Tj − Tref) / Pdiss. Yes — closed packages are routinely measured purely by electrical testing (JEDEC JESD51-1 / JESD51-14). Because electrical and optical methods measure different temperatures (die-averaged Tj vs localized peak Tch), always read datasheet Rth alongside its test method.",
+    elecTitle: "⚡ Can Rth Be Measured Purely by Electrical Test? Yes — It Is the Industry Standard!",
+    elecSteps: [
+      "<b>4-Step TSEP Workflow</b>: (1) Calibrate K-factor (ΔTj/ΔV at tiny sense current, typically −1.5 to −2.5 mV/°C for a diode) → (2) Apply known DC heating power PH → (3) Fast-switch (10–50 µs) to sense mode and capture cooling Zth(t) → (4) Run JESD51-14 dual-interface (greased vs dry foil); the divergence point gives Rth,jc and the structure function pinpoints void layers.",
+      "<b>LDMOS vs GaN TSEP Choice</b>: <b>Si LDMOS</b> uses its built-in body diode VSD (or low-ID VGS) — very linear and repeatable. <b>GaN-on-SiC HEMTs have no body diode</b>, so engineers use forward Schottky gate VGS (0.1–1 mA) or linear-region RDS(on)/IDS (taking care that high-VDS charge trapping / dynamic RDS(on) does not distort the cooling transient).",
+      "<b>100% Production ATE Fast Screen</b>: Mass production uses a fast 10–100 ms heating pulse + ΔVSD / ΔVGS readout — at 10–50 ms the heat wave hits the die-attach layer, immediately exposing large voids at ATE speed.",
+      "<b>The One Limitation (Why Optical Still Matters)</b>: Electrical TSEP reads a <b>die-averaged</b> temperature across parallel fingers. In high-power-density GaN, peak center-finger Tch can be <b>20–40 °C hotter</b> than the electrical average — so R&D pairs JESD51-14 with Micro-IR / Micro-Raman + 3D FEA."
+    ],
     testCols: ["Method", "Principle & Package State", "Spatial Resolution", "Best Use & Pitfalls"],
     testRows: [
       ["Electrical / Transient Dual Interface (JESD51-14, e.g. T3Ster)", "Uses a Temperature-Sensitive Electrical Parameter (TSEP: LDMOS body-diode VSD or low-ID VGS; GaN forward gate VGS or RDS(on)), calibrates K-factor, heats the die and records cooling Zth(t). The divergence point between greased and dry heatsink curves defines Rth,jc. Closed package.", "Die-averaged (no 2D map)", "Standard Rth,jc extraction and Structure Function diagnostics: separates die-attach voids from TIM faults. Underestimates localized peak Tch in multi-finger GaN."],
@@ -9060,10 +9074,15 @@ function drawDohertyRthGuides(zh) {
   const head = T.testCols.map(c => `<th class="px-2 py-1 font-semibold text-slate-300 border-b border-slate-700 whitespace-nowrap">${c}</th>`).join("");
   const rows = T.testRows.map(r => `<tr class="border-b border-slate-800/70 align-top"><td class="px-2 py-1 text-rose-200 font-medium">${r[0]}</td><td class="px-2 py-1 text-slate-300">${r[1]}</td><td class="px-2 py-1 text-amber-200 whitespace-nowrap">${r[2]}</td><td class="px-2 py-1 text-slate-400">${r[3]}</td></tr>`).join("");
   const asmLi = T.asmItems.map(s => `<li>${s}</li>`).join("");
+  const elecLi = T.elecSteps.map(s => `<li>${s}</li>`).join("");
   host.innerHTML =
     `<div class="bg-slate-900/40 border border-slate-800 rounded-xl p-3 space-y-2">` +
       `<strong class="text-rose-300 block text-xs">${T.testTitle}</strong>` +
       `<p class="text-slate-300">${T.testIntro}</p>` +
+      `<div class="bg-cyan-950/30 border border-cyan-800/50 rounded-lg p-2.5 space-y-1">` +
+        `<strong class="text-cyan-300 block text-[11px]">${T.elecTitle}</strong>` +
+        `<ul class="list-disc pl-4 space-y-1 text-[10.5px] text-slate-300">${elecLi}</ul>` +
+      `</div>` +
       `<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-[10px]"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>` +
     `</div>` +
     `<div class="bg-slate-900/40 border border-slate-800 rounded-xl p-3 space-y-2">` +
