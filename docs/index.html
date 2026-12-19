@@ -1606,6 +1606,102 @@
             </div>
           </div>
 
+          <!-- Thermal resistance (Rth) testing & assembly impact -->
+          <div id="dhRthPanel" class="border-t border-slate-700/80 pt-4 space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">THERMAL · Rth &amp; ASSEMBLY</span>
+                  <h3 class="text-sm font-bold text-slate-200" data-i18n="dhRthTitle">高功率 PA 熱阻 (Rth) 測試與封裝組裝影響</h3>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5" data-i18n="dhRthSubtitle">連動上方 Doherty 平均熱耗散 Pdiss，模擬黏晶材料、空洞率/位置、法蘭與板級導熱介面如何改變 Rth、結溫 Tj 與 JESD51-14 暫態雙介面曲線。</p>
+              </div>
+            </div>
+
+            <!-- Interactive assembly & thermal controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs bg-slate-900/40 p-3 rounded-xl border border-slate-800">
+              <div>
+                <label class="text-[10px] text-slate-400 block mb-1" data-i18n="dhRthLblDa">黏晶製程 (Die Attach)</label>
+                <select id="selDhDieAttach" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200">
+                  <option value="ausn" selected>AuSn 共晶 (80/20)</option>
+                  <option value="sinter_ag">燒結銀 (Sintered Ag)</option>
+                  <option value="sac305">SAC305 錫膏</option>
+                  <option value="ag_epoxy">導電銀膠 (Ag Epoxy)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-400 block mb-1" data-i18n="dhRthLblFlange">法蘭 / 封裝載板 (Flange)</label>
+                <select id="selDhFlange" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200">
+                  <option value="cumocu" selected>CuMoCu / CPC (CTE 匹配)</option>
+                  <option value="cuw">CuW (Cu15W85 陶瓷法蘭)</option>
+                  <option value="solid_cu">純銅載板 / QFN 銅腳</option>
+                  <option value="pcb_via">僅 PCB 散熱孔 (無銅塊)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-400 block mb-1" data-i18n="dhRthLblTim">板級組裝與 TIM</label>
+                <select id="selDhTim" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200">
+                  <option value="solder_coin">回焊嵌入式銅塊 (Cu Coin)</option>
+                  <option value="grease_bolt" selected>螺絲鎖固 + 薄導熱膏</option>
+                  <option value="pad_poor">厚導熱墊 / 鎖固不均</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] text-slate-400 mb-1"><span data-i18n="dhRthLblVoid">黏晶空洞率 (Void)</span><span id="lblDhVoid" class="font-mono text-rose-300">5%</span></div>
+                <input type="range" id="sliderDhVoid" min="0" max="30" step="1" value="5" class="w-full accent-rose-500 cursor-pointer">
+                <label class="flex items-center gap-1.5 text-[10px] text-slate-300 mt-1 cursor-pointer">
+                  <input type="checkbox" id="chkDhVoidHotspot" class="w-3.5 h-3.5 accent-rose-500">
+                  <span data-i18n="dhRthLblHotspot">集中於主動熱點正下方</span>
+                </label>
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] text-slate-400 mb-1"><span data-i18n="dhRthLblThs">散熱器溫度 Ths</span><span id="lblDhThs" class="font-mono text-amber-300">70 °C</span></div>
+                <input type="range" id="sliderDhThs" min="40" max="95" step="1" value="70" class="w-full accent-amber-500 cursor-pointer">
+                <div id="dhRthPdissNote" class="text-[10px] font-mono text-slate-400 mt-1">Pdiss: — W</div>
+              </div>
+            </div>
+
+            <!-- Live Rth / Tj / MTTF KPI cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-2.5">
+                <span class="text-[10px] text-slate-400 block" data-i18n="dhRthCardRjc">封裝內熱阻 Rth,jc</span>
+                <span id="valDhRjc" class="text-sm font-mono font-bold text-rose-300">— °C/W</span>
+                <span id="subDhRjc" class="text-[10px] text-slate-500 block">—</span>
+              </div>
+              <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-2.5">
+                <span class="text-[10px] text-slate-400 block" data-i18n="dhRthCardRjh">總熱阻 Rth,jh (含 TIM)</span>
+                <span id="valDhRjh" class="text-sm font-mono font-bold text-amber-300">— °C/W</span>
+                <span id="subDhRjh" class="text-[10px] text-slate-500 block">—</span>
+              </div>
+              <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-2.5">
+                <span class="text-[10px] text-slate-400 block" data-i18n="dhRthCardTj">通道 / 結溫 Tj (Tch)</span>
+                <span id="valDhTj" class="text-sm font-mono font-bold text-emerald-300">— °C</span>
+                <span id="subDhTj" class="text-[10px] text-slate-500 block">—</span>
+              </div>
+              <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-2.5">
+                <span class="text-[10px] text-slate-400 block" data-i18n="dhRthCardMttf">相對壽命 (Arrhenius)</span>
+                <span id="valDhMttf" class="text-sm font-mono font-bold text-cyan-300">—</span>
+                <span id="subDhMttf" class="text-[10px] text-slate-500 block">—</span>
+              </div>
+            </div>
+
+            <!-- Visualizations: Cross-section thermal stackup SVG + JESD51-14 Zth(t) canvas -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <span class="text-xs font-semibold text-slate-300" data-i18n="dhRthStackTitle">封裝組裝散熱堆疊與分層熱阻 (Thermal Stackup)</span>
+                <div id="dhRthStackSvg" class="w-full bg-slate-950 rounded border border-slate-800/80 p-1.5 overflow-x-auto"></div>
+              </div>
+              <div class="space-y-1">
+                <span class="text-xs font-semibold text-slate-300" data-i18n="dhRthZthTitle">暫態熱阻抗 Zth(t) 與 JESD51-14 雙介面分岔點</span>
+                <canvas id="dhRthZthCanvas" width="440" height="235" class="w-full bg-slate-950 rounded border border-slate-800/80"></canvas>
+                <div id="dhRthVerdict" class="text-[10px] text-slate-300"></div>
+              </div>
+            </div>
+
+            <!-- Dynamic bilingual tables: How to test Rth + Assembly impact summary -->
+            <div id="dhRthGuides" class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-[11px] text-slate-400"></div>
+          </div>
+
           <!-- DPD introduction -->
           <div id="dhDpdIntro" class="bg-slate-900/40 border border-slate-800 rounded-xl p-3 space-y-2 text-[11px] text-slate-400">
             <strong class="text-cyan-300 block text-xs" data-i18n="dhDpdTitle">數位預失真 (DPD) 簡介</strong>

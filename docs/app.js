@@ -114,6 +114,20 @@ const i18nData = {
     dhDpd4: "極限：DPD 無法超越飽和功率（輸出已削頂就無從補償），因此需先以 CFR 降低 PAPR；偏壓網路共振（VBW 不足）或長時間記憶效應也會限制改善量。",
     dhDpd5: "Doherty 特別需要 DPD：峰值管的 Class C 導通造成增益隨功率變化、AM-PM 較大。典型情況下，DPD 可把 ACLR 從約 -30 至 -35 dBc 改善到優於 -50 dBc。",
     dhDpd6: "本頁做法：成品測試表與 ACLR 頻譜同時列出「無 DPD」與「參考 DPD」結果。參考 DPD 為理想的靜態 AM-AM / AM-PM 反函數（無記憶），殘差來自飽和削頂與殘餘記憶效應；Vth 偏移大的晶粒若未做偏壓校正，即使加上 DPD 仍可能不符規範。",
+    dhRthTitle: "高功率 PA 熱阻 (Rth) 測試與封裝組裝影響",
+    dhRthSubtitle: "連動上方 Doherty 平均熱耗散 Pdiss，模擬黏晶材料、空洞率/位置、法蘭與板級導熱介面如何改變 Rth、結溫 Tj 與 JESD51-14 暫態雙介面曲線。",
+    dhRthLblDa: "黏晶製程 (Die Attach)",
+    dhRthLblFlange: "法蘭 / 封裝載板 (Flange)",
+    dhRthLblTim: "板級組裝與 TIM",
+    dhRthLblVoid: "黏晶空洞率 (Void)",
+    dhRthLblHotspot: "集中於主動熱點正下方",
+    dhRthLblThs: "散熱器溫度 Ths",
+    dhRthCardRjc: "封裝內熱阻 Rth,jc",
+    dhRthCardRjh: "總熱阻 Rth,jh (含 TIM)",
+    dhRthCardTj: "通道 / 結溫 Tj (Tch)",
+    dhRthCardMttf: "相對壽命 (Arrhenius)",
+    dhRthStackTitle: "封裝組裝散熱堆疊與分層熱阻 (Thermal Stackup)",
+    dhRthZthTitle: "暫態熱阻抗 Zth(t) 與 JESD51-14 雙介面分岔點",
     polarTitle: "天線極化物理與圓極化波束動畫 (Antenna Polarization & 3D Wave Simulator)",
     polarSubtitle: "空間正交天線與 90° 相位延遲激發空間旋轉螺旋電磁波 (RHCP/LHCP)，展示飛行器姿態翻滾下之極化不匹配消除",
     tabSpice: "💻 網表導出 (Export)",
@@ -382,6 +396,20 @@ const i18nData = {
     dhDpd4: "Limits: DPD cannot go beyond saturated power (once the output clips there is nothing left to correct), so CFR is applied first to lower PAPR; bias-network resonance (insufficient VBW) and long-term memory effects also limit the improvement.",
     dhDpd5: "Why Doherty needs DPD: class-C turn-on of the peaking device makes gain vary with power and AM-PM larger. Typically DPD improves ACLR from about -30 to -35 dBc to better than -50 dBc.",
     dhDpd6: "On this page: the final-test table and the ACLR spectrum show both \"no DPD\" and \"reference DPD\" results. The reference DPD is an ideal static (memoryless) AM-AM / AM-PM inverse; the residual comes from clipping at saturation and residual memory. A die with a large Vth shift and no bias calibration may still fail even with DPD.",
+    dhRthTitle: "High-Power PA Thermal Resistance (Rth) Testing & Assembly Impact",
+    dhRthSubtitle: "Coupled to the Doherty average heat dissipation Pdiss above: explore how die-attach material, void ratio/location, flange and board-level TIM affect Rth, junction temperature Tj, and the JESD51-14 dual-interface curve.",
+    dhRthLblDa: "Die-Attach Process",
+    dhRthLblFlange: "Flange / Package Base",
+    dhRthLblTim: "Board Mounting & TIM",
+    dhRthLblVoid: "Die-Attach Void Ratio",
+    dhRthLblHotspot: "Concentrated under active hot-spot",
+    dhRthLblThs: "Heatsink Temp Ths",
+    dhRthCardRjc: "Junction-to-Case Rth,jc",
+    dhRthCardRjh: "Total Rth,jh (incl. TIM)",
+    dhRthCardTj: "Junction / Channel Tj",
+    dhRthCardMttf: "Relative MTTF (Arrhenius)",
+    dhRthStackTitle: "Assembly Thermal Stackup & Layer Rth Breakdown",
+    dhRthZthTitle: "Transient Zth(t) & JESD51-14 Dual-Interface Divergence",
     polarTitle: "Antenna Polarization Physics & 3D Helical Wave Simulator",
     polarSubtitle: "Superposition of orthogonal Ex/Ey with 90° phase delay generating 3D circular polarization (RHCP/LHCP) and eliminating aircraft tilt mismatch",
     tabSpice: "💻 Netlist Export",
@@ -7068,7 +7096,14 @@ function initManual() {
         ]),
         c4t: "4. 數位預失真 (DPD)",
         c4: "DPD 在數位基頻插入 PA 非線性的反函數，使串接後近似線性。分頁內的「DPD 簡介」說明訊號鏈、MP / GMP 模型、間接 / 直接學習與極限。本頁的參考 DPD 是無記憶的理想反函數：它無法救回超過 Psat 的峰值，也無法修正記憶效應。",
-        c5t: "5. 建議操作：為什麼要逐顆校正偏壓？",
+        c4bt: "5. 熱阻 (Rth) 測試與封裝組裝影響",
+        c4b: ul([
+          "<b>連動散熱堆疊</b>：依據上方 Doherty 的平均熱耗散 Pdiss，即時計算晶粒、黏晶層 (AuSn / 燒結銀 / SAC305 / 銀膠)、法蘭 (CuMoCu / CuW / 純銅 / PCB 散熱孔) 與板級 TIM 的分層熱阻、結溫 Tj 與 Arrhenius 相對壽命。",
+          "<b>空洞率與位置</b>：可切換「分散微空洞」或「集中於主動熱點正下方」，觀察熱擁擠如何使 Tj 暴增並縮短壽命。",
+          "<b>JESD51-14 暫態雙介面曲線</b>：即時繪製塗導熱膏 vs 無導熱膏的 Zth(t) 曲線與 Rth,jc 分岔點；封裝內黏晶空洞會在分岔點之前即抬升兩條曲線。",
+          "<b>測試方法與組裝指南</b>：整理電氣法 JESD51-14 (T3Ster)、微距紅外線熱像 (Micro-IR)、拉曼/熱反射 (Micro-Raman / TR) 與量產 X-ray / SAM / ΔVSD 篩選，並說明薄化、CTE 匹配與銅塊安裝的影響。"
+        ]),
+        c5t: "6. 建議操作：為什麼要逐顆校正偏壓？",
         c5: ul([
           "選 LDMOS 預設，在晶圓圖上點一顆 ΔVth 約 +250 mV 的 Bin1 良品（預設已選好一顆）。",
           "不勾校正：FT 表中 Psat、AM-AM 與 ACLR（DPD 後）不合格——晶圓針測通過，成品測試卻失敗。",
@@ -7104,7 +7139,14 @@ function initManual() {
         ]),
         c4t: "4. Digital predistortion (DPD)",
         c4: "DPD inserts the inverse of the PA nonlinearity in digital baseband so the cascade is close to linear. The \"DPD introduction\" panel in the tab covers the signal chain, MP / GMP models, indirect / direct learning and limits. The page's reference DPD is an ideal memoryless inverse: it cannot recover peaks above Psat or correct memory effects.",
-        c5t: "5. Suggested walkthrough: why calibrate bias per die?",
+        c4bt: "5. Thermal resistance (Rth) testing & assembly impact",
+        c4b: ul([
+          "<b>Coupled thermal stackup</b>: uses the Doherty average heat dissipation Pdiss above to compute layer-by-layer Rth (die, AuSn / sintered Ag / SAC305 / Ag-epoxy die attach, CuMoCu / CuW / solid Cu / PCB-via flange, and board TIM), junction temperature Tj and relative Arrhenius MTTF.",
+          "<b>Void ratio & location</b>: toggle between distributed micro-voids and a single void directly under the active hot spot to see lateral thermal crowding spike Tj.",
+          "<b>JESD51-14 dual-interface curve</b>: plots greased vs dry heatsink Zth(t) and marks the Rth,jc divergence point; internal die-attach voids lift both curves before divergence.",
+          "<b>Test & assembly guides</b>: compares JESD51-14 (T3Ster), Micro-IR, Micro-Raman / thermoreflectance and production X-ray / SAM / ΔVSD screens, plus wafer thinning, CTE matching and Cu-coin mounting."
+        ]),
+        c5t: "6. Suggested walkthrough: why calibrate bias per die?",
         c5: ul([
           "Choose the LDMOS preset and pick a Bin1 (pass) die with ΔVth around +250 mV on the wafer map (one is selected by default).",
           "Without calibration: Psat, AM-AM and ACLR (after DPD) fail in the FT table — the die passed wafer probe but fails final test.",
@@ -7126,6 +7168,7 @@ function initManual() {
             ${card(T.c3t, T.c3)}
             ${card(T.c4t, `<p>${T.c4}</p>`, "text-cyan-300")}
           </div>
+          ${card(T.c4bt, T.c4b, "text-rose-300")}
           ${card(T.c5t, T.c5, "text-emerald-300")}
           ${card(T.c6t, `<p>${T.c6}</p>`, "text-slate-400")}
         </div>
@@ -7416,6 +7459,7 @@ function drawDohertySimulator() {
   drawDohertyLoadCanvas(m, zh);
   drawDohertySchematic(m, p, zh);
   drawDohertyTestPanel(m, p, zh);
+  drawDohertyRthPanel(m, p, zh);
 
   // ---- Verdict ----
   const verdict = document.getElementById("dhVerdict");
@@ -7634,6 +7678,7 @@ function initDohertyTab() {
   bind("selDhTech", "change", e => { state.dh_tech = e.target.value; state.dh_preset = null; drawDohertySimulator(); });
   bind("selDhVdd", "change", e => { state.dh_vdd = parseFloat(e.target.value); state.dh_preset = null; drawDohertySimulator(); });
   initDohertyTestPanel();
+  initDohertyRthPanel();
 }
 
 // ============================================================================
@@ -8699,6 +8744,418 @@ function initDohertyAdvanced() {
   bind("sliderDhVbw", "input", e => { state.dh_vbw = parseFloat(e.target.value); drawDohertySimulator(); });
   bind("sliderDhIbw", "input", e => { state.dh_ibw = parseFloat(e.target.value); drawDohertySimulator(); });
   bind("selDhVswr", "change", e => { state.dh_vswr = parseFloat(e.target.value); drawDohertySimulator(); });
+}
+
+// ============================================================================
+// Tab 12 (cont.): High-Power PA Thermal Resistance (Rth) Testing & Assembly Impact
+// 1D + spreading thermal stackup coupled to Doherty average heat dissipation Pdiss,
+// live SVG cross-section, JESD51-14 transient dual-interface Zth(t) plot,
+// and bilingual Rth test method & assembly-impact engineering guides.
+// ============================================================================
+const DH_RTH_DIE_ATTACH = {
+  ausn:      { k: 57,  bltUm: 25, contact: 0.25, zh: "AuSn 共晶 (80/20)", en: "AuSn Eutectic (80/20)" },
+  sinter_ag: { k: 200, bltUm: 25, contact: 0.14, zh: "燒結銀 (Sintered Ag)", en: "Sintered Silver (Ag)" },
+  sac305:    { k: 58,  bltUm: 40, contact: 0.30, zh: "SAC305 錫膏", en: "SAC305 Solder Paste" },
+  ag_epoxy:  { k: 6,   bltUm: 35, contact: 0.45, zh: "導電銀膠 (Ag Epoxy)", en: "Ag-Filled Epoxy" }
+};
+
+const DH_RTH_FLANGE = {
+  cumocu:   { k: 260, thkMm: 1.5, spread: 3.5, cteRiskGan: false, zh: "CuMoCu / CPC (CTE 匹配)", en: "CuMoCu / CPC (CTE-matched)" },
+  cuw:      { k: 190, thkMm: 1.5, spread: 3.3, cteRiskGan: false, zh: "CuW (Cu15W85 陶瓷法蘭)", en: "CuW (Cu15W85 Ceramic Flange)" },
+  solid_cu: { k: 390, thkMm: 1.5, spread: 3.8, cteRiskGan: true,  zh: "純銅載板 / QFN 銅腳", en: "Solid Cu Base / QFN Slug" },
+  pcb_via:  { k: 42,  thkMm: 1.2, spread: 2.2, cteRiskGan: false, zh: "僅 PCB 散熱孔 (無銅塊)", en: "PCB Thermal Vias (no Cu coin)" }
+};
+
+const DH_RTH_TIM = {
+  solder_coin: { rArea: 1.8,  zh: "回焊嵌入式銅塊 (Cu Coin)", en: "Reflowed to Embedded Cu Coin" },
+  grease_bolt: { rArea: 7.5,  zh: "螺絲鎖固 + 薄導熱膏", en: "Bolted Flange + Thin Grease" },
+  pad_poor:    { rArea: 28.0, zh: "厚導熱墊 / 鎖固不均", en: "Thick Thermal Pad / Poor Flatness" }
+};
+
+const DH_RTH_GUIDES = {
+  zh: {
+    testTitle: "🔬 高功率 PA 熱阻 (Rth) 如何測試？",
+    testIntro: "Rth = (Tj − Tref) / Pdiss。不同方法量到的「結溫」意義不同（平均結溫 vs 閘極局部峰值通道溫度），因此各廠資料表的 Rth 必須連同量測方法一起判讀。",
+    testCols: ["量測方法", "原理與封裝需求", "空間解析度", "適用情境與限制"],
+    testRows: [
+      ["電氣法 / 暫態雙介面 (JESD51-14, 如 T3Ster)", "利用溫度敏感電性參數 TSEP（LDMOS 體二極體 VSD 或低電流 VGS；GaN 閘極順偏 VGS 或 RDS(on)）先校正 K-factor，加熱後切換量冷卻曲線 Zth(t)。比較「塗導熱膏」與「無導熱膏」兩條曲線的分岔點即為 Rth,jc。不需開蓋。", "整顆晶粒平均（無空間分布）", "標準 Rth,jc 定義與結構函數 (Structure Function) 診斷：可直接區分是「黏晶空洞」還是「導熱膏」不良；但對多指 GaN 會低估閘極局部峰值溫度。"],
+      ["微距紅外線熱像儀 (Micro-IR)", "需開蓋 (open-cavity / decap) 並在 RF 或 DC 加載下拍攝紅外線輻射；金屬表面發射率低且反光，需塗佈均勻黑漆或做逐像素發射率校正。", "約 3–10 µm（受 IR 波長限制）", "直觀取得 2D 溫度分布、定位邊緣/中心指熱點；但空間解析度大於 sub-µm GaN 閘極，仍會平均掉極窄熱點峰值。"],
+      ["拉曼光譜 (Micro-Raman) / 熱反射 (TR)", "Micro-Raman 量測 GaN/SiC 聲子頻率隨溫度的位移；熱反射 (Thermoreflectance) 量金屬/半導體表面反射率變化 ΔR/R（可達 ns–µs 暫態）。需開蓋。", "約 0.5–1 µm（次微米級）", "GaN-on-SiC 峰值通道溫度 Tch 與有限元素熱模型校正的黃金標準；量測速度慢，僅用於研發與可靠度驗證，不做量產。"],
+      ["量產組裝與線上篩選", "封裝段：X-ray 檢驗黏晶空洞率與最大單一空洞；塑封加做 SAM 聲學掃描檢查分層。FT/ATE 段：10–100 ms 短脈衝 ΔVSD / ΔVGS 暫態熱阻快速篩選。", "X-ray ~µm；ATE 整顆快速判定", "100% 攔截黏晶空洞、晶粒傾斜或回焊不良；MIL-STD-883 Method 2030 / 業界常見規範要求總空洞 < 10–15% 且熱點下方無大空洞。"]
+    ],
+    asmTitle: "🧩 封裝與組裝 (Assembly) 對 Rth 的關鍵影響",
+    asmItems: [
+      "<b>晶圓薄化與背面穿孔 (Wafer Thinning & Back-Via)</b>：Si / SiC 基板通常從 ~500 µm 研磨薄化至 50–100 µm 以大幅降低基板熱阻；GaN-on-SiC 同時靠背面穿孔降低源極電感並輔助導熱。",
+      "<b>黏晶材料與膠層厚度 (Die-Attach & BLT)</b>：AuSn 共晶（~57 W/m·K）與燒結銀 Sintered Ag（~150–250 W/m·K）是高功率 PA 主流；導電銀膠（~5–10 W/m·K）熱阻高出數倍，僅適合低功率元件。黏晶傾斜 (die tilt) 會造成一側 BLT 過厚而形成熱點。",
+      "<b>空洞率與「位置」同樣關鍵</b>：10% 分散微空洞只略微抬升 Rth；但若 10–15% 集中成單一大空洞且正好位於主動閘極指正下方，熱流被迫橫向繞道（熱擁擠），局部 Tch 可暴增 25–50 °C 以上。",
+      "<b>法蘭材質與 CTE 匹配</b>：純銅導熱最好（~390 W/m·K），但熱膨脹係數 CTE（~17 ppm/°C）遠高於 SiC（~4.5 ppm/°C），冷熱循環易造成黏晶層疲勞開裂；因此高可靠度陶瓷氣腔常選用 CTE 匹配的 CuMoCu (CPC) 或 CuW 法蘭。",
+      "<b>板級組裝與導熱介面 (TIM / Cu Coin)</b>：表貼塑封 (QFN/OMP) 若只靠一般 PCB 散熱孔 (thermal vias)，板級熱阻往往大於封裝本身，高功率必須嵌入純銅塊 (Cu coin) 並精控回焊空洞；螺絲鎖固法蘭則受散熱片平整度、鎖固扭力順序與導熱膏厚度/泵出效應 (pump-out) 影響。",
+      "<b>氣腔陶瓷 vs 塑封 (Air-Cavity vs Overmolded)</b>：氣腔陶瓷散熱路徑明確、可靠度高，常見於巨型基地台；塑封 (OMP/QFN) 成本低且適合 5G mMIMO 模組，但須管控濕敏等級 (MSL, J-STD-020) 與模封料分層。"
+    ],
+    note: "⚠️ 本面板為一維串聯加橫向擴散之教學模型，各層熱導率、厚度與 Arrhenius 活化能 (LDMOS 1.6 eV / GaN 1.8 eV) 為典型概略值；實際設計須以 3D 有限元素 (FEA) 熱模擬與 JESD51-14 / IR / Raman 實測為準。"
+  },
+  en: {
+    testTitle: "🔬 How is High-Power PA Thermal Resistance (Rth) Tested?",
+    testIntro: "Rth = (Tj − Tref) / Pdiss. Different methods measure different \"junction\" temperatures (die-averaged Tj vs localized peak channel Tch), so datasheet Rth values must always be read alongside the measurement method.",
+    testCols: ["Method", "Principle & Package State", "Spatial Resolution", "Best Use & Pitfalls"],
+    testRows: [
+      ["Electrical / Transient Dual Interface (JESD51-14, e.g. T3Ster)", "Uses a Temperature-Sensitive Electrical Parameter (TSEP: LDMOS body-diode VSD or low-ID VGS; GaN forward gate VGS or RDS(on)), calibrates K-factor, heats the die and records cooling Zth(t). The divergence point between greased and dry heatsink curves defines Rth,jc. Closed package.", "Die-averaged (no 2D map)", "Standard Rth,jc extraction and Structure Function diagnostics: separates die-attach voids from TIM faults. Underestimates localized peak Tch in multi-finger GaN."],
+      ["Micro-IR Thermography", "Requires open-cavity / decapped part under RF or DC load. Bare Au/Al metal reflects IR, so uniform black paint or per-pixel emissivity calibration is required.", "~3–10 µm (IR wavelength limit)", "Direct 2D thermal map to locate center/edge finger hot spots; spatial resolution is wider than sub-µm GaN gates, averaging down the sharpest peak."],
+      ["Micro-Raman / Thermoreflectance (TR)", "Micro-Raman measures GaN/SiC phonon frequency shift vs temperature; TR measures surface ΔR/R with ns–µs transient capability. Open die required.", "~0.5–1 µm (sub-micron)", "Gold standard for GaN-on-SiC peak channel temperature Tch and FEA model calibration. Slow — used in R&D and qualification, not volume production."],
+      ["Production Assembly & Inline Screening", "Assembly: X-ray for die-attach void % and max single void; SAM (acoustic microscopy) for plastic delamination. FT/ATE: fast 10–100 ms pulsed ΔVSD / ΔVGS thermal transient screen.", "X-ray ~µm; ATE whole-die go/no-go", "100% screening for die-attach voids, die tilt, or bad reflow. Common rules (e.g. MIL-STD-883 Method 2030 guidelines): total void < 10–15% and no large void under the active hot spot."]
+    ],
+    asmTitle: "🧩 Key Assembly Impacts on Rth",
+    asmItems: [
+      "<b>Wafer Thinning & Backside Vias</b>: Grinding Si / SiC substrates from ~500 µm down to 50–100 µm cuts substrate Rth sharply; GaN-on-SiC backside vias also minimize source inductance and assist heat conduction.",
+      "<b>Die-Attach Material & Bond-Line Thickness (BLT)</b>: AuSn eutectic (~57 W/m·K) and sintered Ag (~150–250 W/m·K) dominate high-power RF PAs; Ag-filled epoxy (~5–10 W/m·K) has several times higher Rth and is unsuitable for high-power PAs. Die tilt creates uneven BLT and hot spots.",
+      "<b>Void Ratio vs Void Location</b>: 10% distributed micro-voids raise Rth modestly, but a 10–15% single void directly under the active gate fingers forces lateral heat crowding and can spike local Tch by 25–50 °C+.",
+      "<b>Flange Material & CTE Matching</b>: Solid Cu has top conductivity (~390 W/m·K) but high CTE (~17 ppm/°C vs SiC ~4.5 ppm/°C), risking solder fatigue/cracking under thermal cycling. High-rel ceramic packages therefore use CTE-matched CuMoCu (CPC) or CuW flanges.",
+      "<b>Board Mounting & TIM / Cu Coin</b>: Surface-mount plastic QFN/OMP parts over plain PCB thermal vias often suffer more board Rth than package Rth — embedded Cu coins with controlled reflow voiding are essential. Bolted flanges depend heavily on heatsink flatness, torque sequence, and TIM thickness/pump-out.",
+      "<b>Air-Cavity Ceramic vs Overmolded Plastic</b>: Air-cavity ceramic offers clear thermal paths and rugged reliability for macro base stations; overmolded plastic (OMP/QFN) lowers cost and fits compact 5G mMIMO modules, but requires strict MSL (J-STD-020) and delamination control."
+    ],
+    note: "⚠️ Illustrative 1D-with-spreading teaching model; layer conductivities, thicknesses and Arrhenius activation energies (LDMOS 1.6 eV / GaN 1.8 eV) are typical approximations. Real designs require 3D FEA thermal simulation and JESD51-14 / IR / Raman measurements."
+  }
+};
+
+function getDohertyRthConfig() {
+  return {
+    dieAttach: state.dh_rth_da || "ausn",
+    flange: state.dh_rth_flange || "cumocu",
+    tim: state.dh_rth_tim || "grease_bolt",
+    voidPct: state.dh_rth_void !== undefined ? state.dh_rth_void : 5,
+    hotspot: !!state.dh_rth_hotspot,
+    tHs: state.dh_rth_ths !== undefined ? state.dh_rth_ths : 70
+  };
+}
+
+function computeDohertyRth(m, p, cfg) {
+  const isGan = p.tech === "gan";
+  const da = DH_RTH_DIE_ATTACH[cfg.dieAttach] || DH_RTH_DIE_ATTACH.ausn;
+  const fl = DH_RTH_FLANGE[cfg.flange] || DH_RTH_FLANGE.cumocu;
+  const tm = DH_RTH_TIM[cfg.tim] || DH_RTH_TIM.grease_bolt;
+  const v = Math.max(0, Math.min(0.30, (cfg.voidPct || 0) / 100));
+
+  // Scale active die area from Doherty peak power and technology power density
+  const pPeakW = Math.max(10, m.pPeakW || 100);
+  const pDiss = Math.max(1, m.heatDoh || 10);
+  const aDieMm2 = isGan
+    ? Math.max(1.2, Math.min(35, pPeakW / 28))
+    : Math.max(2.5, Math.min(60, pPeakW / 14));
+
+  // Layer 1: Channel spreading + thinned semiconductor substrate (Si 80 µm, k=130; SiC 100 µm, k=370)
+  const kSub = isGan ? 370 : 130;
+  const tSubUm = isGan ? 100 : 80;
+  const rSubBase = (tSubUm / (kSub * aDieMm2)) * 2.2;
+  const rSpreadBase = (isGan ? 2.1 : 3.6) / aDieMm2;
+  const crowdMult = cfg.hotspot ? (1 + 1.85 * v) : (1 + 0.18 * v);
+  const rDie0 = rSubBase + rSpreadBase;
+  const rDie = rDie0 * crowdMult;
+
+  // Layer 2: Die attach (BLT / (k * A) + interface resistance), degraded by voids
+  const rDa0 = (da.bltUm / (da.k * aDieMm2)) + (da.contact / aDieMm2);
+  const voidDenom = cfg.hotspot ? Math.max(0.28, 1 - 1.75 * v) : Math.max(0.55, 1 - 0.95 * v);
+  const rDa = rDa0 / voidDenom;
+
+  // Layer 3: Flange / package carrier (heat spreads to fl.spread * aDieMm2)
+  const aFlangeMm2 = aDieMm2 * fl.spread;
+  const rFlange0 = (fl.thkMm * 1000) / (fl.k * aFlangeMm2);
+  const rFlange = rFlange0 * (cfg.hotspot ? (1 + 0.35 * v) : 1);
+
+  // Layer 4: Board-level TIM / Cu coin mounting (scales with package footprint)
+  const aPkgMm2 = aDieMm2 * 4.0;
+  const rTim = tm.rArea / Math.sqrt(aPkgMm2 * 4.0);
+
+  const rJc0 = rDie0 + rDa0 + rFlange0;
+  const rJc = rDie + rDa + rFlange;
+  const rJh = rJc + rTim;
+  const tHs = cfg.tHs;
+  const tCase = tHs + pDiss * rTim;
+  const tJ = tHs + pDiss * rJh;
+  const tJ0 = tHs + pDiss * (rJc0 + rTim);
+
+  const tJMax = isGan ? 225 : 200;
+  const tJTarget = isGan ? 175 : 165;
+  const marginC = tJMax - tJ;
+
+  // Illustrative Arrhenius relative MTTF vs 0% void baseline (Ea: 1.6 eV LDMOS, 1.8 eV GaN)
+  const eaEv = isGan ? 1.8 : 1.6;
+  const kB = 8.617333e-5;
+  const relMttf = Math.exp((eaEv / kB) * (1 / (tJ + 273.15) - 1 / (tJ0 + 273.15)));
+
+  // 4-stage Foster RC thermal impedance Zth(t) for JESD51-14 dual-interface curve
+  const tau = isGan ? [1.2e-4, 3.5e-3, 7.5e-2, 1.2] : [3.0e-4, 4.5e-3, 9.0e-2, 1.4];
+  const rDryExtra = Math.max(0.35 * rJc, rTim * 2.8);
+  const zth = (tSec, dry) => {
+    const r4 = dry ? (rTim + rDryExtra) : rTim;
+    return rDie * (1 - Math.exp(-tSec / tau[0])) +
+           rDa * (1 - Math.exp(-tSec / tau[1])) +
+           rFlange * (1 - Math.exp(-tSec / tau[2])) +
+           r4 * (1 - Math.exp(-tSec / tau[3]));
+  };
+  const zthRef = tSec =>
+    rDie0 * (1 - Math.exp(-tSec / tau[0])) +
+    rDa0 * (1 - Math.exp(-tSec / tau[1])) +
+    rFlange0 * (1 - Math.exp(-tSec / tau[2])) +
+    rTim * (1 - Math.exp(-tSec / tau[3]));
+
+  return {
+    isGan, da, fl, tm, aDieMm2, pDiss,
+    rDie, rDa, rFlange, rTim, rJc, rJh, rJc0,
+    tHs, tCase, tJ, tJ0, tJMax, tJTarget, marginC, relMttf,
+    cteRisk: isGan && fl.cteRiskGan,
+    tau, rDryExtra, zth, zthRef
+  };
+}
+
+function drawDohertyRthStackSvg(r, p, cfg, zh) {
+  const host = document.getElementById("dhRthStackSvg");
+  if (!host) return;
+  const pct = x => `${(100 * x / r.rJh).toFixed(0)}%`;
+  const hotCol = r.tJ > r.tJMax ? "#ef4444" : (r.tJ > r.tJTarget ? "#f59e0b" : "#fb923c");
+  const subTxt = r.isGan ? (zh ? "GaN-on-SiC 晶粒 (~100 µm)" : "GaN-on-SiC Die (~100 µm)") : (zh ? "Si LDMOS 晶粒 (~80 µm)" : "Si LDMOS Die (~80 µm)");
+  const daTxt = zh ? `黏晶層: ${r.da.zh} (${cfg.voidPct}% 空洞)` : `Die Attach: ${r.da.en} (${cfg.voidPct}% void)`;
+  const flTxt = zh ? `法蘭/載板: ${r.fl.zh}` : `Flange/Base: ${r.fl.en}`;
+  const timTxt = zh ? `板級介面: ${r.tm.zh}` : `Board TIM: ${r.tm.en}`;
+  const hsTxt = zh ? `散熱器 Heatsink (Ths = ${r.tHs} °C)` : `Heatsink (Ths = ${r.tHs} °C)`;
+
+  // Draw void pockets inside die-attach layer (x: 45..235, y: 80..98)
+  let voidsSvg = "";
+  if (cfg.voidPct > 0) {
+    if (cfg.hotspot) {
+      const vw = Math.max(10, Math.min(92, cfg.voidPct * 3.0));
+      const vx = 140 - vw / 2;
+      voidsSvg = `<rect x="${vx.toFixed(1)}" y="82" width="${vw.toFixed(1)}" height="14" rx="4" fill="#0f172a" stroke="#f87171" stroke-width="1.4"/>` +
+        `<text x="140" y="92" fill="#fca5a5" font-size="9" text-anchor="middle">${zh ? "熱點空洞" : "Hot-spot void"}</text>`;
+    } else {
+      const nV = Math.max(2, Math.min(8, Math.round(cfg.voidPct / 3.5)));
+      for (let i = 0; i < nV; i++) {
+        const cx = 60 + (i + 0.5) * (160 / nV);
+        const rx = Math.max(3, Math.min(9, 2.5 + cfg.voidPct * 0.18));
+        voidsSvg += `<ellipse cx="${cx.toFixed(1)}" cy="89" rx="${rx.toFixed(1)}" ry="4.5" fill="#0f172a" stroke="#fbbf24" stroke-width="1"/>`;
+      }
+    }
+  }
+
+  host.innerHTML = `
+<svg viewBox="0 0 440 235" width="100%" role="img" aria-label="${zh ? "高功率 PA 散熱堆疊剖面圖" : "High-power PA thermal stackup cross-section"}" style="font-family:system-ui,sans-serif">
+  <!-- Heat flux arrows -->
+  <g stroke="${hotCol}" stroke-width="1.3" fill="none" opacity="0.85">
+    <path d="M110,16 V34 M140,16 V34 M170,16 V34"/>
+    <path d="M107,30 L110,35 L113,30 M137,30 L140,35 L143,30 M167,30 L170,35 L173,30"/>
+  </g>
+  <text x="140" y="13" fill="${hotCol}" font-size="10" font-weight="bold" text-anchor="middle">Pdiss = ${r.pDiss.toFixed(1)} W · Tj = ${r.tJ.toFixed(0)} °C</text>
+
+  <!-- Active gate fingers hot spot -->
+  <rect x="85" y="36" width="110" height="8" rx="2" fill="${hotCol}"/>
+  <!-- Semiconductor Die -->
+  <rect x="45" y="44" width="190" height="34" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="140" y="65" fill="#e0f2fe" font-size="10" text-anchor="middle">${subTxt}</text>
+
+  <!-- Die Attach + Voids -->
+  <rect x="45" y="80" width="190" height="18" rx="2" fill="#451a03" stroke="#fbbf24" stroke-width="1.1"/>
+  ${voidsSvg}
+  <text x="140" y="110" fill="#fde68a" font-size="9.5" text-anchor="middle">${daTxt}</text>
+
+  <!-- Flange / Package Carrier -->
+  <rect x="22" y="116" width="236" height="32" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="140" y="136" fill="#f1f5f9" font-size="10" text-anchor="middle">${flTxt}</text>
+
+  <!-- TIM / Board Interface -->
+  <rect x="14" y="152" width="252" height="18" rx="2" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.1"/>
+  <text x="140" y="164" fill="#ddd6fe" font-size="9.5" text-anchor="middle">${timTxt}</text>
+
+  <!-- Heatsink -->
+  <rect x="8" y="174" width="264" height="24" rx="3" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
+  <text x="140" y="190" fill="#6ee7b7" font-size="10" text-anchor="middle">${hsTxt}</text>
+
+  <!-- Right-side 1D thermal resistance ladder -->
+  <g stroke="#64748b" stroke-width="1.3" fill="none">
+    <line x1="296" y1="44" x2="296" y2="186"/>
+  </g>
+  <circle cx="296" cy="44" r="3.5" fill="${hotCol}"/>
+  <text x="306" y="47" fill="${hotCol}" font-size="9.5" font-weight="bold">Tj ${r.tJ.toFixed(0)}°C</text>
+
+  <rect x="289" y="53" width="14" height="18" rx="2" fill="#0f172a" stroke="#38bdf8"/>
+  <text x="310" y="65" fill="#7dd3fc" font-size="9.5">Rdie: ${r.rDie.toFixed(2)} (${pct(r.rDie)})</text>
+
+  <rect x="289" y="81" width="14" height="18" rx="2" fill="#0f172a" stroke="#fbbf24"/>
+  <text x="310" y="93" fill="#fde68a" font-size="9.5">Rda: ${r.rDa.toFixed(2)} (${pct(r.rDa)})</text>
+
+  <rect x="289" y="120" width="14" height="20" rx="2" fill="#0f172a" stroke="#94a3b8"/>
+  <text x="310" y="133" fill="#cbd5e1" font-size="9.5">Rflg: ${r.rFlange.toFixed(2)} (${pct(r.rFlange)})</text>
+
+  <circle cx="296" cy="148" r="3" fill="#cbd5e1"/>
+  <text x="310" y="151" fill="#94a3b8" font-size="9">Tc ${r.tCase.toFixed(0)}°C (Rjc=${r.rJc.toFixed(2)})</text>
+
+  <rect x="289" y="156" width="14" height="16" rx="2" fill="#0f172a" stroke="#a78bfa"/>
+  <text x="310" y="168" fill="#ddd6fe" font-size="9.5">Rtim: ${r.rTim.toFixed(2)} (${pct(r.rTim)})</text>
+
+  <circle cx="296" cy="186" r="3.5" fill="#34d399"/>
+  <text x="306" y="189" fill="#6ee7b7" font-size="9.5" font-weight="bold">Ths ${r.tHs}°C</text>
+
+  <text x="220" y="220" fill="#64748b" font-size="9" text-anchor="middle">${zh ? "示意剖面（非比例尺）；單位 °C/W，括號為占 Rth,jh 比例" : "Conceptual cross-section (not to scale); units °C/W (% of Rth,jh)"}</text>
+</svg>`;
+}
+
+function drawDohertyRthZthCanvas(r, zh) {
+  const cv = document.getElementById("dhRthZthCanvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 46, r: 14, t: 24, b: 34 };
+  const logMin = -5, logMax = 2; // 10 µs to 100 s
+  const yMax = Math.max(0.5, (r.rJh + r.rDryExtra) * 1.15);
+  const xMap = lt => pad.l + ((lt - logMin) / (logMax - logMin)) * (W - pad.l - pad.r);
+  const yMap = y => H - pad.b - (y / yMax) * (H - pad.t - pad.b);
+
+  const xTicks = [
+    { v: -5, label: "10µs" }, { v: -4, label: "0.1ms" }, { v: -3, label: "1ms" },
+    { v: -2, label: "10ms" }, { v: -1, label: "0.1s" }, { v: 0, label: "1s" },
+    { v: 1, label: "10s" }, { v: 2, label: "100s" }
+  ];
+  const yStep = yMax > 4 ? 1 : (yMax > 1.5 ? 0.5 : 0.2);
+  const yTicks = [];
+  for (let y = 0; y <= yMax + 1e-6; y += yStep) yTicks.push({ v: y, label: y.toFixed(1) });
+  dhPlotFrame(ctx, W, H, pad, zh ? "加熱時間 t (log)" : "Heating time t (log)", "Zth (°C/W)", xTicks, yTicks, xMap, yMap);
+
+  const lts = [];
+  for (let i = 0; i <= 140; i++) lts.push(logMin + (i / 140) * (logMax - logMin));
+
+  // Reference 0% void (dashed)
+  dhCurve(ctx, lts, xMap, lt => yMap(r.zthRef(Math.pow(10, lt))), "rgba(148,163,184,0.55)", 1.4, [4, 3]);
+  // Dry / insulating foil (JESD51-14 high-R TIM)
+  dhCurve(ctx, lts, xMap, lt => yMap(r.zth(Math.pow(10, lt), true)), "#fb7185", 2.1);
+  // Greased TIM (normal)
+  dhCurve(ctx, lts, xMap, lt => yMap(r.zth(Math.pow(10, lt), false)), "#38bdf8", 2.3);
+
+  // Horizontal dashed line at Rth,jc divergence point
+  const yJc = yMap(r.rJc);
+  ctx.strokeStyle = "#fbbf24";
+  ctx.setLineDash([4, 3]);
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(pad.l, yJc); ctx.lineTo(W - pad.r, yJc); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Mark divergence point (~0.18 s)
+  const divX = xMap(Math.log10(0.18));
+  ctx.fillStyle = "#fbbf24";
+  ctx.beginPath(); ctx.arc(divX, yJc, 3.8, 0, Math.PI * 2); ctx.fill();
+  ctx.font = "bold 9.5px system-ui, sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText(`Rth,jc = ${r.rJc.toFixed(2)} °C/W`, W - pad.r - 4, Math.max(pad.t + 12, yJc - 4));
+
+  dhLegend(ctx, [
+    { color: "#38bdf8", label: zh ? "塗導熱膏 (Greased TIM)" : "Greased TIM" },
+    { color: "#fb7185", label: zh ? "無導熱膏 (Dry / Foil)" : "Dry / Insulating Foil" },
+    { color: "#94a3b8", label: zh ? "0% 空洞基準 (虛線)" : "0% void baseline (dashed)" }
+  ], pad.l + 8, pad.t + 12);
+}
+
+function drawDohertyRthGuides(zh) {
+  const host = document.getElementById("dhRthGuides");
+  if (!host) return;
+  const T = DH_RTH_GUIDES[zh ? "zh" : "en"];
+  const head = T.testCols.map(c => `<th class="px-2 py-1 font-semibold text-slate-300 border-b border-slate-700 whitespace-nowrap">${c}</th>`).join("");
+  const rows = T.testRows.map(r => `<tr class="border-b border-slate-800/70 align-top"><td class="px-2 py-1 text-rose-200 font-medium">${r[0]}</td><td class="px-2 py-1 text-slate-300">${r[1]}</td><td class="px-2 py-1 text-amber-200 whitespace-nowrap">${r[2]}</td><td class="px-2 py-1 text-slate-400">${r[3]}</td></tr>`).join("");
+  const asmLi = T.asmItems.map(s => `<li>${s}</li>`).join("");
+  host.innerHTML =
+    `<div class="bg-slate-900/40 border border-slate-800 rounded-xl p-3 space-y-2">` +
+      `<strong class="text-rose-300 block text-xs">${T.testTitle}</strong>` +
+      `<p class="text-slate-300">${T.testIntro}</p>` +
+      `<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-[10px]"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>` +
+    `</div>` +
+    `<div class="bg-slate-900/40 border border-slate-800 rounded-xl p-3 space-y-2">` +
+      `<strong class="text-amber-300 block text-xs">${T.asmTitle}</strong>` +
+      `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">${asmLi}</ul>` +
+      `<p class="text-[10px] text-slate-500 pt-1">${T.note}</p>` +
+    `</div>`;
+}
+
+function drawDohertyRthPanel(m, p, zh) {
+  const cfg = getDohertyRthConfig();
+  const r = computeDohertyRth(m, p, cfg);
+  const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.innerText = t; };
+
+  // Localize dropdown options dynamically
+  const syncSelectLabels = (id, map) => {
+    const sel = document.getElementById(id);
+    if (!sel || !sel.options) return;
+    Array.from(sel.options).forEach(opt => {
+      if (map[opt.value]) opt.textContent = map[opt.value][zh ? "zh" : "en"];
+    });
+    if (String(sel.value) !== String(cfg[id === "selDhDieAttach" ? "dieAttach" : id === "selDhFlange" ? "flange" : "tim"])) {
+      sel.value = cfg[id === "selDhDieAttach" ? "dieAttach" : id === "selDhFlange" ? "flange" : "tim"];
+    }
+  };
+  syncSelectLabels("selDhDieAttach", DH_RTH_DIE_ATTACH);
+  syncSelectLabels("selDhFlange", DH_RTH_FLANGE);
+  syncSelectLabels("selDhTim", DH_RTH_TIM);
+
+  setTxt("lblDhVoid", `${cfg.voidPct}%`);
+  setTxt("lblDhThs", `${cfg.tHs} °C`);
+  setTxt("dhRthPdissNote", `Pdiss: ${r.pDiss.toFixed(1)} W · A_die ≈ ${r.aDieMm2.toFixed(1)} mm²`);
+
+  // KPI cards
+  const rjcDeltaPct = 100 * (r.rJc / r.rJc0 - 1);
+  setTxt("valDhRjc", `${r.rJc.toFixed(2)} °C/W`);
+  setTxt("subDhRjc", zh ? `0% 空洞基準 ${r.rJc0.toFixed(2)} (+${rjcDeltaPct.toFixed(0)}%)` : `0% void ref ${r.rJc0.toFixed(2)} (+${rjcDeltaPct.toFixed(0)}%)`);
+  setTxt("valDhRjh", `${r.rJh.toFixed(2)} °C/W`);
+  setTxt("subDhRjh", zh ? `TIM 占 ${(100 * r.rTim / r.rJh).toFixed(0)}% (Tc = ${r.tCase.toFixed(0)} °C)` : `TIM share ${(100 * r.rTim / r.rJh).toFixed(0)}% (Tc = ${r.tCase.toFixed(0)} °C)`);
+
+  const tjEl = document.getElementById("valDhTj");
+  if (tjEl) {
+    tjEl.innerText = `${r.tJ.toFixed(1)} °C`;
+    tjEl.className = "text-sm font-mono font-bold " + (r.tJ > r.tJMax ? "text-rose-400" : (r.tJ > r.tJTarget ? "text-amber-300" : "text-emerald-300"));
+  }
+  setTxt("subDhTj", zh
+    ? `上限 ${r.tJMax} °C · 餘裕 ${r.marginC >= 0 ? "+" : ""}${r.marginC.toFixed(0)} °C`
+    : `Max ${r.tJMax} °C · Margin ${r.marginC >= 0 ? "+" : ""}${r.marginC.toFixed(0)} °C`);
+
+  const mttfEl = document.getElementById("valDhMttf");
+  if (mttfEl) {
+    mttfEl.innerText = `${(r.relMttf * 100).toFixed(0)}%`;
+    mttfEl.className = "text-sm font-mono font-bold " + (r.relMttf < 0.35 ? "text-rose-400" : (r.relMttf < 0.7 ? "text-amber-300" : "text-cyan-300"));
+  }
+  setTxt("subDhMttf", zh
+    ? `對比 0% 空洞 (${r.tJ0.toFixed(0)} °C) · Ea=${r.isGan ? "1.8" : "1.6"} eV`
+    : `vs 0% void (${r.tJ0.toFixed(0)} °C) · Ea=${r.isGan ? "1.8" : "1.6"} eV`);
+
+  drawDohertyRthStackSvg(r, p, cfg, zh);
+  drawDohertyRthZthCanvas(r, zh);
+  drawDohertyRthGuides(zh);
+
+  // Verdict text
+  const vEl = document.getElementById("dhRthVerdict");
+  if (vEl) {
+    const warns = [];
+    if (r.tJ > r.tJMax) warns.push(zh ? `❌ 超過最大額定結溫 ${r.tJMax} °C！` : `❌ Exceeds max rating ${r.tJMax} °C!`);
+    else if (r.tJ > r.tJTarget) warns.push(zh ? `⚠️ 結溫高於可靠度目標 (${r.tJTarget} °C)，建議降低空洞或改善導熱介面。` : `⚠️ Above reliability target (${r.tJTarget} °C); reduce voiding or improve TIM.`);
+    else warns.push(zh ? `✅ 結溫在安全範圍內（餘裕 +${r.marginC.toFixed(0)} °C）。` : `✅ Junction temperature within safe margin (+${r.marginC.toFixed(0)} °C).`);
+
+    if (cfg.voidPct >= 10 && cfg.hotspot) {
+      warns.push(zh ? "熱點空洞使兩條 Zth 曲線在分岔點之前即同步上移（封裝內缺陷特徵）。" : "Hot-spot void lifts both Zth curves before divergence (internal package defect signature).");
+    }
+    if (r.cteRisk) {
+      warns.push(zh ? "⚠️ GaN-on-SiC 搭配純銅載板 CTE 差異大，冷熱循環易致黏晶疲勞開裂。" : "⚠️ CTE mismatch between GaN-on-SiC and solid Cu risks solder fatigue under thermal cycling.");
+    }
+    if (cfg.flange === "pcb_via") {
+      warns.push(zh ? "⚠️ 僅靠 PCB 散熱孔熱阻過高，高功率 PA 建議改用嵌入式銅塊或金屬法蘭。" : "⚠️ Plain PCB thermal vias add excessive Rth; use an embedded Cu coin or metal flange.");
+    }
+    vEl.innerText = warns.join(" ");
+    vEl.className = "text-[10px] " + (r.tJ > r.tJMax ? "text-rose-300" : (r.tJ > r.tJTarget || r.cteRisk || cfg.flange === "pcb_via" ? "text-amber-300" : "text-emerald-300"));
+  }
+}
+
+function initDohertyRthPanel() {
+  const bind = (id, evt, fn) => { const el = document.getElementById(id); if (el && el.addEventListener) el.addEventListener(evt, fn); };
+  bind("selDhDieAttach", "change", e => { state.dh_rth_da = e.target.value; drawDohertySimulator(); });
+  bind("selDhFlange", "change", e => { state.dh_rth_flange = e.target.value; drawDohertySimulator(); });
+  bind("selDhTim", "change", e => { state.dh_rth_tim = e.target.value; drawDohertySimulator(); });
+  bind("sliderDhVoid", "input", e => { state.dh_rth_void = parseFloat(e.target.value); drawDohertySimulator(); });
+  bind("chkDhVoidHotspot", "change", e => { state.dh_rth_hotspot = !!e.target.checked; drawDohertySimulator(); });
+  bind("sliderDhThs", "input", e => { state.dh_rth_ths = parseFloat(e.target.value); drawDohertySimulator(); });
 }
 
 function applyLanguage() {

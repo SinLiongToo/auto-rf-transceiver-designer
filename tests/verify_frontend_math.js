@@ -276,6 +276,29 @@ try {
   ['nr_tm11', 'nr_tm31', 'nr_tm31a', 'wcdma_tm1'].forEach(sg => { state.dh_signal = sg; drawDohertySimulator(); });
   console.log(`[PASS] Doherty advanced FT: ACLR noDPD ${aMin(simNom.aclrNo).toFixed(1)} dB, refDPD ${aMin(simNom.aclrDpd).toFixed(1)} dB, EVM ${simNom.evmDpd.toFixed(2)}%; late die ACLR ${aMin(simLate.aclrDpd).toFixed(1)} dB; VSWR10 Vpk ${rugT.worst.vpk.toFixed(1)} V`);
 
+  // Verify Doherty Rth testing & assembly impact model
+  const prMacro = DOHERTY_PRESETS.macro;
+  Object.assign(state, { dh_peak: prMacro.peak, dh_papr: prMacro.papr, dh_ratio: prMacro.ratio, dh_freq: prMacro.freq, dh_tech: prMacro.tech, dh_vdd: prMacro.vdd, dh_preset: 'macro' });
+  const pRth = getDohertyParams(), mRth = computeDohertyMetrics(pRth);
+  const rSinter = computeDohertyRth(mRth, pRth, { dieAttach: 'sinter_ag', flange: 'cumocu', tim: 'solder_coin', voidPct: 0, hotspot: false, tHs: 70 });
+  const rAusn0 = computeDohertyRth(mRth, pRth, { dieAttach: 'ausn', flange: 'cumocu', tim: 'grease_bolt', voidPct: 0, hotspot: false, tHs: 70 });
+  const rDist15 = computeDohertyRth(mRth, pRth, { dieAttach: 'ausn', flange: 'cumocu', tim: 'grease_bolt', voidPct: 15, hotspot: false, tHs: 70 });
+  const rHot15 = computeDohertyRth(mRth, pRth, { dieAttach: 'ausn', flange: 'cumocu', tim: 'grease_bolt', voidPct: 15, hotspot: true, tHs: 70 });
+  const rEpoxy = computeDohertyRth(mRth, pRth, { dieAttach: 'ag_epoxy', flange: 'cumocu', tim: 'grease_bolt', voidPct: 5, hotspot: false, tHs: 70 });
+  if (!(rSinter.rJc < rAusn0.rJc && rAusn0.rJc < rDist15.rJc && rDist15.rJc < rHot15.rJc)) {
+    throw new Error(`Unexpected Rth ordering: sinter=${rSinter.rJc}, ausn0=${rAusn0.rJc}, dist15=${rDist15.rJc}, hot15=${rHot15.rJc}`);
+  }
+  if (!(rEpoxy.rDa > rAusn0.rDa * 3)) throw new Error('Ag epoxy die-attach Rth should be much higher than AuSn');
+  if (!(rHot15.relMttf < rDist15.relMttf && rDist15.relMttf < 1.0)) throw new Error('Higher voiding/hotspot should reduce relative MTTF');
+  // JESD51-14 dual-interface: greased and dry overlap at short time (1 ms) and diverge at steady state (100 s)
+  const zShortDiff = Math.abs(rAusn0.zth(1e-3, true) - rAusn0.zth(1e-3, false));
+  const zLongDiff = rAusn0.zth(100, true) - rAusn0.zth(100, false);
+  if (!(zShortDiff < 0.01 * rAusn0.rJc && zLongDiff > 0.3 * rAusn0.rJc)) {
+    throw new Error(`JESD51-14 divergence check failed: shortDiff=${zShortDiff}, longDiff=${zLongDiff}`);
+  }
+  drawDohertySimulator();
+  console.log(`[PASS] Doherty Rth & Assembly: sinter Rjc=${rSinter.rJc.toFixed(2)}, AuSn0=${rAusn0.rJc.toFixed(2)}, dist15=${rDist15.rJc.toFixed(2)}, hot15=${rHot15.rJc.toFixed(2)} °C/W (Tj=${rHot15.tJ.toFixed(1)} °C, MTTF=${(rHot15.relMttf*100).toFixed(0)}%)`);
+
   console.log('\n[ALL FRONTEND 7-SESSION & 9-ADVANCED-FEATURE CHECKS PASSED]');
 } catch (e) {
   console.error('[FAIL] Frontend verification failed:', e);
