@@ -1698,6 +1698,18 @@
               </div>
             </div>
 
+            <!-- Live equivalent circuits: Electro-thermal Cauer RC + Electrical TSEP test circuit -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <span class="text-xs font-semibold text-slate-300" data-i18n="dhRthCktThermalTitle">熱路等效電路：Cauer RC 網路與公式 Tj = Ths + Pdiss × ΣRth</span>
+                <div id="dhRthCauerSvg" class="w-full bg-slate-950 rounded border border-slate-800/80 p-1.5 overflow-x-auto"></div>
+              </div>
+              <div class="space-y-1">
+                <span class="text-xs font-semibold text-slate-300" data-i18n="dhRthCktTestTitle">電氣法 Rth 量測電路：加熱 / 感測切換與 Zth(t) = K·ΔV(t) / PH</span>
+                <div id="dhRthTestCktSvg" class="w-full bg-slate-950 rounded border border-slate-800/80 p-1.5 overflow-x-auto"></div>
+              </div>
+            </div>
+
             <!-- Dynamic bilingual tables: How to test Rth + Assembly impact summary -->
             <div id="dhRthGuides" class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-[11px] text-slate-400"></div>
           </div>

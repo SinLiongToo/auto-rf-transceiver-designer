@@ -128,6 +128,8 @@ const i18nData = {
     dhRthCardMttf: "相對壽命 (Arrhenius)",
     dhRthStackTitle: "封裝組裝散熱堆疊與分層熱阻 (Thermal Stackup)",
     dhRthZthTitle: "暫態熱阻抗 Zth(t) 與 JESD51-14 雙介面分岔點",
+    dhRthCktThermalTitle: "熱路等效電路：Cauer RC 網路與公式 Tj = Ths + Pdiss × ΣRth",
+    dhRthCktTestTitle: "電氣法 Rth 量測電路：加熱 / 感測切換與 Zth(t) = K·ΔV(t) / PH",
     polarTitle: "天線極化物理與圓極化波束動畫 (Antenna Polarization & 3D Wave Simulator)",
     polarSubtitle: "空間正交天線與 90° 相位延遲激發空間旋轉螺旋電磁波 (RHCP/LHCP)，展示飛行器姿態翻滾下之極化不匹配消除",
     tabSpice: "💻 網表導出 (Export)",
@@ -410,6 +412,8 @@ const i18nData = {
     dhRthCardMttf: "Relative MTTF (Arrhenius)",
     dhRthStackTitle: "Assembly Thermal Stackup & Layer Rth Breakdown",
     dhRthZthTitle: "Transient Zth(t) & JESD51-14 Dual-Interface Divergence",
+    dhRthCktThermalTitle: "Electro-Thermal Equivalent Circuit: Cauer RC & Tj = Ths + Pdiss × ΣRth",
+    dhRthCktTestTitle: "Electrical Rth (TSEP) Test Circuit: Heat/Sense Switch & Zth(t) = K·ΔV(t)/PH",
     polarTitle: "Antenna Polarization Physics & 3D Helical Wave Simulator",
     polarSubtitle: "Superposition of orthogonal Ex/Ey with 90° phase delay generating 3D circular polarization (RHCP/LHCP) and eliminating aircraft tilt mismatch",
     tabSpice: "💻 Netlist Export",
@@ -9092,6 +9096,168 @@ function drawDohertyRthGuides(zh) {
     `</div>`;
 }
 
+function drawDohertyRthCircuits(r, zh) {
+  const cauerHost = document.getElementById("dhRthCauerSvg");
+  if (cauerHost) {
+    const hotCol = r.tJ > r.tJMax ? "#ef4444" : (r.tJ > r.tJTarget ? "#f59e0b" : "#fb923c");
+    const zig = (x0, y, col) =>
+      `<path d="M${x0},${y} L${x0 + 5},${y} L${x0 + 8},${y - 6} L${x0 + 14},${y + 6} L${x0 + 20},${y - 6} L${x0 + 26},${y + 6} L${x0 + 32},${y - 6} L${x0 + 35},${y} L${x0 + 40},${y}" fill="none" stroke="${col}" stroke-width="1.6"/>`;
+    const cap = (x, yTop, yBot, lbl, col) =>
+      `<line x1="${x}" y1="${yTop}" x2="${x}" y2="96" stroke="#64748b" stroke-width="1.3"/>` +
+      `<line x1="${x - 8}" y1="96" x2="${x + 8}" y2="96" stroke="${col}" stroke-width="1.8"/>` +
+      `<line x1="${x - 8}" y1="103" x2="${x + 8}" y2="103" stroke="${col}" stroke-width="1.8"/>` +
+      `<line x1="${x}" y1="103" x2="${x}" y2="${yBot}" stroke="#64748b" stroke-width="1.3"/>` +
+      `<text x="${x}" y="128" fill="#94a3b8" font-size="8.5" text-anchor="middle">${lbl}</text>`;
+
+    const eqStr = `Tj = ${r.tHs} + ${r.pDiss.toFixed(1)} × (${r.rDie.toFixed(2)} + ${r.rDa.toFixed(2)} + ${r.rFlange.toFixed(2)} + ${r.rTim.toFixed(2)}) = ${r.tJ.toFixed(1)} °C`;
+    const anaStr = zh
+      ? "電熱類比：熱耗散 Pdiss ↔ 電流 I ｜ 溫度 T ↔ 電壓 V ｜ 熱阻 Rth ↔ 電阻 R ｜ 熱容 Cth ↔ 電容 C"
+      : "Analogy: Heat Pdiss ↔ Current I | Temp T ↔ Voltage V | Rth ↔ Resistor R | Cth ↔ Capacitor C";
+
+    cauerHost.innerHTML = `
+<svg viewBox="0 0 460 215" width="100%" role="img" aria-label="${zh ? "Cauer RC 熱路等效電路" : "Cauer RC electro-thermal equivalent circuit"}" style="font-family:system-ui,sans-serif">
+  <!-- Main wires -->
+  <g stroke="#94a3b8" stroke-width="1.4" fill="none">
+    <path d="M40,74 V56 H92"/>
+    <path d="M132,56 H158 M198,56 H224 M264,56 H300 M340,56 H414 V74"/>
+    <path d="M40,110 V142 H414 V110"/>
+  </g>
+  <!-- Ground symbol at center bottom -->
+  <g stroke="#64748b" stroke-width="1.4" fill="none">
+    <path d="M227,142 V150 M218,150 H236 M221,154 H233 M224,158 H230"/>
+  </g>
+
+  <!-- Left: Current source Pdiss -->
+  <circle cx="40" cy="92" r="18" fill="#0f172a" stroke="${hotCol}" stroke-width="1.6"/>
+  <path d="M40,103 V81 M35,86 L40,80 L45,86" fill="none" stroke="${hotCol}" stroke-width="1.6"/>
+  <text x="40" y="128" fill="${hotCol}" font-size="9" font-weight="bold" text-anchor="middle">Pdiss</text>
+  <text x="40" y="139" fill="${hotCol}" font-size="8.5" text-anchor="middle">${r.pDiss.toFixed(1)} W</text>
+
+  <!-- Node Tj -->
+  <circle cx="78" cy="56" r="3.5" fill="${hotCol}"/>
+  <text x="78" y="45" fill="${hotCol}" font-size="9.5" font-weight="bold" text-anchor="middle">Tj ${r.tJ.toFixed(0)}°C</text>
+
+  <!-- Resistors + Cauer shunt capacitors -->
+  ${zig(92, 56, "#38bdf8")}
+  <text x="112" y="42" fill="#7dd3fc" font-size="9" text-anchor="middle">Rdie</text>
+  <text x="112" y="74" fill="#7dd3fc" font-size="8.5" text-anchor="middle">${r.rDie.toFixed(2)}</text>
+  ${cap(145, 56, 142, "Cdie", "#38bdf8")}
+
+  ${zig(158, 56, "#fbbf24")}
+  <text x="178" y="42" fill="#fde68a" font-size="9" text-anchor="middle">Rda</text>
+  <text x="178" y="74" fill="#fde68a" font-size="8.5" text-anchor="middle">${r.rDa.toFixed(2)}</text>
+  ${cap(211, 56, 142, "Cda", "#fbbf24")}
+
+  ${zig(224, 56, "#cbd5e1")}
+  <text x="244" y="42" fill="#e2e8f0" font-size="9" text-anchor="middle">Rflg</text>
+  <text x="244" y="74" fill="#e2e8f0" font-size="8.5" text-anchor="middle">${r.rFlange.toFixed(2)}</text>
+
+  <!-- Node Tc -->
+  <circle cx="282" cy="56" r="3.5" fill="#fbbf24"/>
+  <text x="282" y="45" fill="#fde68a" font-size="9" font-weight="bold" text-anchor="middle">Tc ${r.tCase.toFixed(0)}°C</text>
+  ${cap(282, 56, 142, "Cflg", "#cbd5e1")}
+
+  <!-- Bracket for Rth,jc -->
+  <path d="M78,24 V18 H282 V24" fill="none" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="180" y="14" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle">Rth,jc = ${r.rJc.toFixed(2)} °C/W</text>
+
+  ${zig(300, 56, "#a78bfa")}
+  <text x="320" y="42" fill="#ddd6fe" font-size="9" text-anchor="middle">Rtim</text>
+  <text x="320" y="74" fill="#ddd6fe" font-size="8.5" text-anchor="middle">${r.rTim.toFixed(2)}</text>
+  ${cap(356, 56, 142, "Ctim", "#a78bfa")}
+
+  <!-- Right: Voltage source Ths -->
+  <circle cx="414" cy="92" r="18" fill="#0f172a" stroke="#34d399" stroke-width="1.6"/>
+  <text x="414" y="88" fill="#6ee7b7" font-size="11" font-weight="bold" text-anchor="middle">+</text>
+  <text x="414" y="102" fill="#6ee7b7" font-size="11" font-weight="bold" text-anchor="middle">−</text>
+  <text x="414" y="128" fill="#6ee7b7" font-size="9" font-weight="bold" text-anchor="middle">Ths</text>
+  <text x="414" y="139" fill="#6ee7b7" font-size="8.5" text-anchor="middle">${r.tHs} °C</text>
+
+  <!-- Live formula bar -->
+  <rect x="10" y="164" width="440" height="44" rx="5" fill="#0f172a" stroke="#334155"/>
+  <text x="230" y="181" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">${eqStr}</text>
+  <text x="230" y="198" fill="#94a3b8" font-size="8.5" text-anchor="middle">${anaStr}</text>
+</svg>`;
+  }
+
+  const testHost = document.getElementById("dhRthTestCktSvg");
+  if (testHost) {
+    const dutName = r.isGan
+      ? (zh ? "GaN HEMT 待測物" : "GaN HEMT DUT")
+      : (zh ? "Si LDMOS 待測物" : "Si LDMOS DUT");
+    const tsepLbl = r.isGan
+      ? (zh ? "TSEP: 閘極 VGS / RDS(on)" : "TSEP: Gate VGS / RDS(on)")
+      : (zh ? "TSEP: 體二極體 VSD" : "TSEP: Body Diode VSD");
+    const heatLbl = zh ? "DC 加熱源 (IH, VDS)" : "DC Heat Source (IH, VDS)";
+    const senseLbl = zh ? "小感測電流 IS (1–10 mA)" : "Sense Current IS (1–10 mA)";
+    const swLbl = zh ? "高速開關 (10–50 µs)" : "Fast SW (10–50 µs)";
+    const adcLbl = zh ? "高速 ADC / 示波器" : "Fast ADC / Scope";
+    const stepLbl = zh
+      ? "① 控溫校正 K (mV/°C)  →  ② SW 導通加熱 PH  →  ③ SW 關斷，量冷卻 ΔV(t) 得 Zth(t)"
+      : "① Calibrate K (mV/°C)  →  ② SW ON: Heat PH  →  ③ SW OFF: Capture cooling ΔV(t) → Zth(t)";
+
+    testHost.innerHTML = `
+<svg viewBox="0 0 460 215" width="100%" role="img" aria-label="${zh ? "電氣法 Rth 量測電路圖" : "Electrical Rth TSEP test circuit schematic"}" style="font-family:system-ui,sans-serif">
+  <!-- Wires -->
+  <g stroke="#94a3b8" stroke-width="1.4" fill="none">
+    <!-- Heat source to switch to node A -->
+    <path d="M116,44 H140 M182,44 H222 V72"/>
+    <!-- Sense source to node A -->
+    <path d="M116,104 H222 V72"/>
+    <!-- Node A to DUT to GND -->
+    <path d="M222,126 V142"/>
+    <!-- Return rail -->
+    <path d="M62,62 V142 H368"/>
+    <path d="M62,122 V142"/>
+    <!-- Kelvin sense lines to ADC -->
+    <path d="M222,72 H308" stroke="#38bdf8" stroke-dasharray="3,2"/>
+    <path d="M222,132 H308 V116" stroke="#38bdf8" stroke-dasharray="3,2"/>
+  </g>
+  <!-- Ground symbol -->
+  <g stroke="#64748b" stroke-width="1.4" fill="none">
+    <path d="M222,142 V150 M213,150 H231 M216,154 H228 M219,158 H225"/>
+  </g>
+
+  <!-- Heating source block -->
+  <rect x="12" y="24" width="104" height="38" rx="5" fill="#431407" stroke="#fb923c" stroke-width="1.4"/>
+  <text x="64" y="40" fill="#fdba74" font-size="9" font-weight="bold" text-anchor="middle">${heatLbl}</text>
+  <text x="64" y="54" fill="#fed7aa" font-size="8.5" text-anchor="middle">PH = VDS × IDS</text>
+
+  <!-- Fast electronic switch -->
+  <circle cx="140" cy="44" r="3" fill="#fbbf24"/>
+  <circle cx="182" cy="44" r="3" fill="#fbbf24"/>
+  <line x1="142" y1="42" x2="178" y2="28" stroke="#fbbf24" stroke-width="2"/>
+  <text x="161" y="18" fill="#fde68a" font-size="8.5" font-weight="bold" text-anchor="middle">${swLbl}</text>
+
+  <!-- Tiny sense current source block -->
+  <rect x="12" y="84" width="104" height="38" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="64" y="100" fill="#7dd3fc" font-size="8.8" font-weight="bold" text-anchor="middle">${senseLbl}</text>
+  <text x="64" y="114" fill="#bae6fd" font-size="8.2" text-anchor="middle">${zh ? "常時導通・不自熱" : "Always on · No heat"}</text>
+
+  <!-- Node A dot -->
+  <circle cx="222" cy="72" r="3.5" fill="#38bdf8"/>
+
+  <!-- DUT box with diode/channel symbol -->
+  <rect x="184" y="78" width="76" height="48" rx="6" fill="#1e293b" stroke="#f472b6" stroke-width="1.6"/>
+  <text x="222" y="95" fill="#f9a8d4" font-size="9" font-weight="bold" text-anchor="middle">${dutName}</text>
+  <text x="222" y="109" fill="#cbd5e1" font-size="8" text-anchor="middle">${tsepLbl}</text>
+  <text x="222" y="121" fill="#fbbf24" font-size="7.8" text-anchor="middle">Tj(t) → ΔV(t)</text>
+
+  <!-- Fast ADC / Scope block -->
+  <rect x="308" y="46" width="140" height="72" rx="6" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+  <text x="378" y="63" fill="#6ee7b7" font-size="9.5" font-weight="bold" text-anchor="middle">${adcLbl}</text>
+  <text x="378" y="81" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">ΔTj(t) = K · ΔV(t)</text>
+  <text x="378" y="98" fill="#38bdf8" font-size="9.5" font-weight="bold" text-anchor="middle">Zth(t) = ΔTj(t) / PH</text>
+  <text x="378" y="111" fill="#94a3b8" font-size="7.8" text-anchor="middle">K ≈ −1.5 to −2.5 mV/°C</text>
+
+  <!-- Bottom workflow bar -->
+  <rect x="10" y="164" width="440" height="44" rx="5" fill="#0f172a" stroke="#334155"/>
+  <text x="230" y="182" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">${stepLbl}</text>
+  <text x="230" y="198" fill="#fbbf24" font-size="8.3" text-anchor="middle">${zh ? "JESD51-14：量「塗膏」與「乾片」兩次 → 分岔點即 Rth,jc；ATE 量產以 10–100 ms 單脈衝快篩空洞" : "JESD51-14: run greased & dry → divergence = Rth,jc | ATE screen: 10–100 ms pulse catches voids"}</text>
+</svg>`;
+  }
+}
+
 function drawDohertyRthPanel(m, p, zh) {
   const cfg = getDohertyRthConfig();
   const r = computeDohertyRth(m, p, cfg);
@@ -9143,6 +9309,7 @@ function drawDohertyRthPanel(m, p, zh) {
 
   drawDohertyRthStackSvg(r, p, cfg, zh);
   drawDohertyRthZthCanvas(r, zh);
+  drawDohertyRthCircuits(r, zh);
   drawDohertyRthGuides(zh);
 
   // Verdict text
