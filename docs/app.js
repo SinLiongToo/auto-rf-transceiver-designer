@@ -9113,7 +9113,7 @@ const DH_TSEP_TXT = {
     gMeas: { ldmos_vsd: "VGS = 0 V（通道關）", gan_vgs: "I_M 0.1–1 mA 注入閘極", gan_rds: "VGS,on（通道開）" },
     im: { ldmos_vsd: "I_M 1–10 mA", gan_rds: "I_M" },
     rail: { ldmos_vsd: "−V", gan_rds: "+V（低壓）" },
-    bodyDiode: "體二極體", noBody: "（HEMT 無體二極體）", gateDiode: "蕭特基 G–S",
+    dBlock: "阻隔二極體", bodyDiode: "體二極體", noBody: "（HEMT 無體二極體）", gateDiode: "蕭特基 G–S",
     kelvin: "Kelvin 感測線（與加熱電流線分開）", flange: "法蘭 → 控溫冷板 (T_C)", tc: "熱電偶",
     amp: { ldmos_vsd: "量 VSD", gan_vgs: "量 VGS", gan_rds: "量 VDS" },
     heat: "加熱", meas: "量測", t0: "t0：S1 關斷", td: "t_d 捨棄 → √t 外插",
@@ -9131,7 +9131,7 @@ const DH_TSEP_TXT = {
     modeNote: {
       ldmos_vsd: "LDMOS：源極 / 本體接到基板，體二極體 (S → D) 正偏即可當溫度計；線性好、幾乎無陷阱效應，重現性高。I_M 由汲極抽出，量測時 VD ≈ −VSD。",
       gan_vgs: "GaN：HEMT 沒有體二極體，改用閘極蕭特基二極體正偏 (G → S) 的 VGS 當溫度計；量測時汲極不加高壓。注意閘極漏電與老化會改變校正值。",
-      gan_rds: "GaN：量測時通道打開（VGS,on），以小電流 I_M 在低 VDS（約 0.5–1 V）量 RDS(on)，其隨溫度上升。注意：高 VDS 加熱後的電荷捕捉（動態 RDS(on)）也會改變 RDS(on)，與溫度效應混淆 → 用低 VDS / 高 ID 加熱或做考慮陷阱的校正。"
+      gan_rds: "GaN：量測時通道打開（VGS,on），以小電流 I_M 在低 VDS（約 0.5–1 V）量 RDS(on)，其隨溫度上升。注意：高 VDS 加熱後的電荷捕捉（動態 RDS(on)）也會改變 RDS(on)，與溫度效應混淆 → 用低 VDS / 高 ID 加熱或做考慮陷阱的校正。I_M 由低壓電源 +V 經阻隔二極體送入汲極：加熱時汲極在 28–50 V，二極體反偏把低壓電源隔開；量測時 S1 關斷，二極體導通，I_M 流過通道到源極。"
     }
   },
   en: {
@@ -9142,7 +9142,7 @@ const DH_TSEP_TXT = {
     gMeas: { ldmos_vsd: "VGS = 0 V (channel off)", gan_vgs: "I_M 0.1–1 mA into gate", gan_rds: "VGS,on (channel on)" },
     im: { ldmos_vsd: "I_M 1–10 mA", gan_rds: "I_M" },
     rail: { ldmos_vsd: "−V", gan_rds: "+V (low)" },
-    bodyDiode: "body diode", noBody: "(HEMT: no body diode)", gateDiode: "Schottky G–S",
+    dBlock: "blocking diode", bodyDiode: "body diode", noBody: "(HEMT: no body diode)", gateDiode: "Schottky G–S",
     kelvin: "Kelvin sense (separate from heating leads)", flange: "Flange → controlled cold plate (T_C)", tc: "TC",
     amp: { ldmos_vsd: "VSD", gan_vgs: "VGS", gan_rds: "VDS" },
     heat: "heat", meas: "measure", t0: "t0: S1 off", td: "t_d discard → √t fit",
@@ -9160,7 +9160,7 @@ const DH_TSEP_TXT = {
     modeNote: {
       ldmos_vsd: "LDMOS: source and body are tied to the substrate, so the forward-biased body diode (S → D) works as the thermometer. It is linear with almost no trapping, so it is very repeatable. I_M is pulled out of the drain, so VD ≈ −VSD during measurement.",
       gan_vgs: "GaN: a HEMT has no body diode, so the forward VGS of the Schottky gate diode (G → S) is used instead; the drain gets no high voltage during measurement. Gate leakage and aging can shift the calibration.",
-      gan_rds: "GaN: during measurement the channel is on (VGS,on) and a small I_M at low VDS (about 0.5–1 V) measures RDS(on), which rises with temperature. Caution: charge trapping after high-VDS heating (dynamic RDS(on)) also changes RDS(on) and is confused with temperature → heat at low VDS / high ID or use trap-aware calibration."
+      gan_rds: "GaN: during measurement the channel is on (VGS,on) and a small I_M at low VDS (about 0.5–1 V) measures RDS(on), which rises with temperature. Caution: charge trapping after high-VDS heating (dynamic RDS(on)) also changes RDS(on) and is confused with temperature → heat at low VDS / high ID or use trap-aware calibration. I_M comes from the low-voltage supply +V through a blocking diode: during heating the drain is at 28–50 V and the reverse-biased diode isolates the low-voltage supply; during measurement S1 is open, the diode conducts and I_M flows through the channel to the source."
     }
   }
 };
@@ -9253,10 +9253,20 @@ function drawDohertyTsepCircuit(isGan, zh) {
 
   // ---------- Drain sense current source (LDMOS VSD / GaN RDS) ----------
   if (isLd || isRds) {
-    s += `<path d="M330,85 H430 V101 M430,129 V140" stroke="${SENSE}" stroke-width="2" fill="none"/>` + dot(330, 85, SENSE);
+    if (isRds) {
+      // Blocking diode: lets I_M flow into the drain but blocks the 28–50 V drain during heating
+      s += `<path d="M330,85 H372 M388,85 H430 V101 M430,129 V140" stroke="${SENSE}" stroke-width="2" fill="none"/>` + dot(330, 85, SENSE);
+      s += `<path d="M388,77 L388,93 L373,85 Z" fill="${SENSE}"/><path d="M372,76 V94" stroke="${SENSE}" stroke-width="2.2"/>`;
+      s += t(380, 106, T.dBlock, "#7dd3fc", 10, "middle");
+      s += t(449, 119, T.im[mode], "#7dd3fc", 10, "start");
+    } else {
+      s += `<path d="M330,85 H430 V101 M430,129 V140" stroke="${SENSE}" stroke-width="2" fill="none"/>` + dot(330, 85, SENSE);
+      s += t(410, 112, T.im[mode], "#7dd3fc", 10, "end");
+    }
     s += isrc(430, 115, isLd ? 1 : -1, SENSE);
+    // Supply rail terminal (bar), so the source visibly connects to a supply
+    s += `<path d="M419,140 H441" stroke="${SENSE}" stroke-width="2.6"/>`;
     s += t(430, 154, T.rail[mode], "#7dd3fc", 10.5, "middle", "bold");
-    s += t(410, 112, T.im[mode], "#7dd3fc", 10, "end");
     if (isRds) s += t(430, 168, "VDS ≈ 0.5–1 V", MUTED, 10, "middle");
   }
 
