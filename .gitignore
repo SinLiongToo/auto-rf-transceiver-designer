@@ -15,3 +15,6 @@ examples/transceiver_77ghz_output/
 Thumbs.db
 .vscode/
 .idea/
+
+# Video build scratch (frames, backups, logs)
+video_*/_work/

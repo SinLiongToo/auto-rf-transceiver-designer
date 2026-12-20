@@ -1,0 +1,83 @@
+1
+00:00:00,000 --> 00:00:07,680
+Why is thermal resistance (Rth) so critical in high-power RF PAs like base-station Doherty PAs?
+
+2
+00:00:07,930 --> 00:00:15,634
+At tens to hundreds of watts, every watt not converted to RF becomes continuous waste heat (Pdiss).
+
+3
+00:00:15,884 --> 00:00:22,580
+Tj = Ths + Pdiss × Rth,jh — even a small increase in Rth drives channel temperature sharply higher.
+
+4
+00:00:22,830 --> 00:00:33,870
+Overheating degrades gain, linearity & DPD; via Arrhenius kinetics, +15°C can cut MTTF in half.
+
+5
+00:00:34,370 --> 00:00:39,626
+A major share of Rth is determined by the packaging and board-level assembly stackup.
+
+6
+00:00:39,876 --> 00:00:49,740
+Heat path: Active gate → thinned die (50–100 µm) → die attach → flange → board TIM → heatsink.
+
+7
+00:00:49,990 --> 00:01:01,486
+AuSn eutectic & sintered Ag far beat Ag epoxy; CuMoCu / CuW flanges balance conductivity & CTE.
+
+8
+00:01:01,736 --> 00:01:11,624
+Board level: reflow onto an embedded Cu coin — plain PCB thermal vias create a severe bottleneck.
+
+9
+00:01:12,124 --> 00:01:19,468
+Die-attach voiding is a deadly assembly defect — and void location matters more than total area.
+
+10
+00:01:19,718 --> 00:01:25,118
+15% distributed micro-voids near the edges raise Rth only modestly (+5–10%).
+
+11
+00:01:25,368 --> 00:01:35,592
+A single 15% void directly under the active hot spot forces lateral crowding, spiking Tj & cutting MTTF.
+
+12
+00:01:36,092 --> 00:01:50,804
+Electro-thermal Cauer RC circuit: Pdiss ↔ current I, T ↔ voltage V, Rth ↔ resistor R, Cth ↔ cap C.
+
+13
+00:01:51,054 --> 00:02:00,462
+In steady state, capacitors open → Tj = Ths + Pdiss × (Rdie + Rda + Rflg + Rtim).
+
+14
+00:02:00,712 --> 00:02:14,560
+Electrical TSEP test circuit: fast switch turns off PH in µs; tiny IS stays on so ADC reads ΔV(t) → Zth(t).
+
+15
+00:02:15,060 --> 00:02:23,364
+Can Rth be measured purely by electrical test? Yes — it is the industry standard for closed packages!
+
+16
+00:02:23,614 --> 00:02:31,318
+4-step TSEP flow: Calibrate K-factor → DC heat pulse → 10–50 µs fast switch → record cooling Zth(t).
+
+17
+00:02:31,568 --> 00:02:45,776
+LDMOS uses body-diode VSD; GaN has no body diode → uses Schottky gate VGS or RDS(on) (watch trapping).
+
+18
+00:02:46,026 --> 00:02:54,594
+Production ATE runs a fast 10–100 ms pulsed ΔVSD screen — catching die-attach voids at 100% speed.
+
+19
+00:02:55,094 --> 00:03:08,942
+JESD51-14: greased vs dry Zth(t) divergence gives Rth,jc; a shift before divergence flags die-attach voids.
+
+20
+00:03:09,192 --> 00:03:18,000
+Electrical TSEP reads die-averaged Tj; peak GaN center-finger Tch can be 20–40°C hotter.
+
+21
+00:03:18,250 --> 00:03:31,570
+Teams pair electrical JESD51-14 & ATE screens with Micro-IR, Micro-Raman, X-ray & SAM.

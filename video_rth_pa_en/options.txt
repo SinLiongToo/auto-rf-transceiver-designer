@@ -1,0 +1,1 @@
+--scene "00:00=01_why_rth_en.png" --scene "00:34=02_assembly_stackup_en.png" --scene "01:12=03_void_hotspot_en.png" --scene "01:36=04_rth_circuits_en.png" --scene "02:00.6=04b_tsep_schematic_en.png" --scene "02:15=05_electrical_rth_en.png" --scene "02:55=06_rth_testing_en.png"
