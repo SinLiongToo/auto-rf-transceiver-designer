@@ -299,6 +299,17 @@ try {
   drawDohertySimulator();
   console.log(`[PASS] Doherty Rth & Assembly: sinter Rjc=${rSinter.rJc.toFixed(2)}, AuSn0=${rAusn0.rJc.toFixed(2)}, dist15=${rDist15.rJc.toFixed(2)}, hot15=${rHot15.rJc.toFixed(2)} °C/W (Tj=${rHot15.tJ.toFixed(1)} °C, MTTF=${(rHot15.relMttf*100).toFixed(0)}%)`);
 
+  // Electrical TSEP measurement schematic: mode selection and drawing for every method / language
+  state.dh_tsep_mode = "auto";
+  if (getDohertyTsepMode(false) !== "ldmos_vsd" || getDohertyTsepMode(true) !== "gan_vgs") throw new Error("TSEP auto mode should follow technology");
+  ["ldmos_vsd", "gan_vgs", "gan_rds"].forEach(md => {
+    state.dh_tsep_mode = md;
+    if (getDohertyTsepMode(false) !== md) throw new Error(`TSEP explicit mode ${md} ignored`);
+    [true, false].forEach(zh => drawDohertyTsepCircuit(md !== "ldmos_vsd", zh));
+  });
+  state.dh_tsep_mode = "auto";
+  console.log("[PASS] Doherty TSEP circuit: auto LDMOS->VSD, GaN->VGS; 3 methods x 2 languages drawn");
+
   console.log('\n[ALL FRONTEND 7-SESSION & 9-ADVANCED-FEATURE CHECKS PASSED]');
 } catch (e) {
   console.error('[FAIL] Frontend verification failed:', e);

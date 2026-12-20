@@ -9096,6 +9096,236 @@ function drawDohertyRthGuides(zh) {
     `</div>`;
 }
 
+// ---- Electrical Rth (TSEP) measurement schematic + timing (concept circuit) ----
+// Modes: ldmos_vsd (body diode VSD), gan_vgs (forward Schottky gate diode VGS), gan_rds (linear-region RDS(on))
+function getDohertyTsepMode(isGan) {
+  const m = state.dh_tsep_mode || "auto";
+  if (m !== "auto") return m;
+  return isGan ? "gan_vgs" : "ldmos_vsd";
+}
+
+const DH_TSEP_TXT = {
+  zh: {
+    modes: { auto: "自動（依上方技術）", ldmos_vsd: "LDMOS：體二極體 VSD", gan_vgs: "GaN：閘極蕭特基二極體 VGS", gan_rds: "GaN：線性區 RDS(on)" },
+    dut: { ldmos_vsd: "待測物：Si LDMOS", gan_vgs: "待測物：GaN HEMT", gan_rds: "待測物：GaN HEMT" },
+    s1: "S1 加熱開關（µs 級）", rsh: "R_sh → 量 IH", ph: "PH = VDS × IH",
+    vds: "VDS 加熱電源", gHeat: "VGS,heat（設定 IH）",
+    gMeas: { ldmos_vsd: "VGS = 0 V（通道關）", gan_vgs: "I_M 0.1–1 mA 注入閘極", gan_rds: "VGS,on（通道開）" },
+    im: { ldmos_vsd: "I_M 1–10 mA", gan_rds: "I_M" },
+    rail: { ldmos_vsd: "−V", gan_rds: "+V（低壓）" },
+    bodyDiode: "體二極體", noBody: "（HEMT 無體二極體）", gateDiode: "蕭特基 G–S",
+    kelvin: "Kelvin 感測線（與加熱電流線分開）", flange: "法蘭 → 控溫冷板 (T_C)", tc: "熱電偶",
+    amp: { ldmos_vsd: "量 VSD", gan_vgs: "量 VGS", gan_rds: "量 VDS" },
+    heat: "加熱", meas: "量測", t0: "t0：S1 關斷", td: "t_d 捨棄 → √t 外插",
+    vRow: { ldmos_vsd: "VSD(t)", gan_vgs: "VGS(t)", gan_rds: "VDS(t) ∝ RDS(on)" },
+    tjRow: "Tj(t) = T_C + K·ΔV(t)", zth: "Zth(t) = ΔTj(t) / PH",
+    timingTitle: "時序（示意，非比例）",
+    caption: "示意電路（概念圖），非特定量測設備的實際電路；元件數值為典型範圍。",
+    stepsTitle: "四步驟量測流程",
+    steps: [
+      "<b>① K 校正</b>：S1 斷開、只流小電流 I_M，把待測物放在控溫冷板或烘箱，在數個溫度量 TSEP 電壓，求斜率 S = dV/dT（LDMOS 體二極體約 −2 mV/°C）。JESD51-1 的 K 因子 = 1/S，單位 °C/mV。",
+      "<b>② 加熱</b>：S2 切到 VGS,heat、S1 導通，加熱電流 IH 流過通道；以 R_sh 量 IH、Kelvin 線量 VDS，得 PH = VDS × IH。實驗室量測加熱到熱穩態（依封裝與散熱可能需數秒到數分鐘）；ATE 快篩只加熱 10–100 ms。",
+      "<b>③ 切換</b>：S1 在 µs 內關斷，S2 切到量測位置，只剩 I_M（不自熱）。最初 t_d（10–50 µs）為電氣暫態，數據捨棄，再依 JESD51-14 以 √t 外插回 t0。",
+      "<b>④ 擷取冷卻曲線</b>：ΔTj(t) = K × ΔV(t)，Zth(t) = ΔTj(t) / PH；穩態值即 Rth。JESD51-14 雙介面法：塗導熱膏與乾接觸各量一次，兩條 Zth 曲線開始分岔處即 Rth,jc。"
+    ],
+    modeNote: {
+      ldmos_vsd: "LDMOS：源極 / 本體接到基板，體二極體 (S → D) 正偏即可當溫度計；線性好、幾乎無陷阱效應，重現性高。I_M 由汲極抽出，量測時 VD ≈ −VSD。",
+      gan_vgs: "GaN：HEMT 沒有體二極體，改用閘極蕭特基二極體正偏 (G → S) 的 VGS 當溫度計；量測時汲極不加高壓。注意閘極漏電與老化會改變校正值。",
+      gan_rds: "GaN：量測時通道打開（VGS,on），以小電流 I_M 在低 VDS（約 0.5–1 V）量 RDS(on)，其隨溫度上升。注意：高 VDS 加熱後的電荷捕捉（動態 RDS(on)）也會改變 RDS(on)，與溫度效應混淆 → 用低 VDS / 高 ID 加熱或做考慮陷阱的校正。"
+    }
+  },
+  en: {
+    modes: { auto: "Auto (follow technology above)", ldmos_vsd: "LDMOS: body diode VSD", gan_vgs: "GaN: Schottky gate diode VGS", gan_rds: "GaN: linear-region RDS(on)" },
+    dut: { ldmos_vsd: "DUT: Si LDMOS", gan_vgs: "DUT: GaN HEMT", gan_rds: "DUT: GaN HEMT" },
+    s1: "S1 heating switch (µs)", rsh: "R_sh → measure IH", ph: "PH = VDS × IH",
+    vds: "VDS heating supply", gHeat: "VGS,heat (sets IH)",
+    gMeas: { ldmos_vsd: "VGS = 0 V (channel off)", gan_vgs: "I_M 0.1–1 mA into gate", gan_rds: "VGS,on (channel on)" },
+    im: { ldmos_vsd: "I_M 1–10 mA", gan_rds: "I_M" },
+    rail: { ldmos_vsd: "−V", gan_rds: "+V (low)" },
+    bodyDiode: "body diode", noBody: "(HEMT: no body diode)", gateDiode: "Schottky G–S",
+    kelvin: "Kelvin sense (separate from heating leads)", flange: "Flange → controlled cold plate (T_C)", tc: "TC",
+    amp: { ldmos_vsd: "VSD", gan_vgs: "VGS", gan_rds: "VDS" },
+    heat: "heat", meas: "measure", t0: "t0: S1 off", td: "t_d discard → √t fit",
+    vRow: { ldmos_vsd: "VSD(t)", gan_vgs: "VGS(t)", gan_rds: "VDS(t) ∝ RDS(on)" },
+    tjRow: "Tj(t) = T_C + K·ΔV(t)", zth: "Zth(t) = ΔTj(t) / PH",
+    timingTitle: "Timing (concept, not to scale)",
+    caption: "Concept circuit, not the actual circuit of a specific tester; component values are typical ranges.",
+    stepsTitle: "4-step measurement",
+    steps: [
+      "<b>① K calibration</b>: with S1 open and only the small current I_M flowing, put the DUT on a temperature-controlled plate or in an oven and measure the TSEP voltage at several temperatures. The slope is S = dV/dT (about −2 mV/°C for an LDMOS body diode). The JESD51-1 K-factor is 1/S, in °C/mV.",
+      "<b>② Heating</b>: S2 selects VGS,heat and S1 closes, so the heating current IH flows through the channel. R_sh measures IH and the Kelvin leads measure VDS, giving PH = VDS × IH. Lab tests heat to thermal steady state (seconds to minutes depending on package and cooling); an ATE screen heats for only 10–100 ms.",
+      "<b>③ Switch</b>: S1 opens within µs and S2 moves to the measurement position, leaving only I_M (no self-heating). The first t_d (10–50 µs) is an electrical transient; that data is discarded and the curve is extrapolated back to t0 with √t (JESD51-14).",
+      "<b>④ Capture cooling</b>: ΔTj(t) = K × ΔV(t) and Zth(t) = ΔTj(t) / PH; the steady-state value is Rth. JESD51-14 dual interface: measure once with thermal grease and once dry; the point where the two Zth curves split is Rth,jc."
+    ],
+    modeNote: {
+      ldmos_vsd: "LDMOS: source and body are tied to the substrate, so the forward-biased body diode (S → D) works as the thermometer. It is linear with almost no trapping, so it is very repeatable. I_M is pulled out of the drain, so VD ≈ −VSD during measurement.",
+      gan_vgs: "GaN: a HEMT has no body diode, so the forward VGS of the Schottky gate diode (G → S) is used instead; the drain gets no high voltage during measurement. Gate leakage and aging can shift the calibration.",
+      gan_rds: "GaN: during measurement the channel is on (VGS,on) and a small I_M at low VDS (about 0.5–1 V) measures RDS(on), which rises with temperature. Caution: charge trapping after high-VDS heating (dynamic RDS(on)) also changes RDS(on) and is confused with temperature → heat at low VDS / high ID or use trap-aware calibration."
+    }
+  }
+};
+
+function drawDohertyTsepCircuit(isGan, zh) {
+  const host = document.getElementById("dhRthTestCktSvg");
+  const stepsHost = document.getElementById("dhTsepSteps");
+  const sel = document.getElementById("selDhTsepMode");
+  const T = DH_TSEP_TXT[zh ? "zh" : "en"];
+  const mode = getDohertyTsepMode(isGan);
+  if (sel && sel.options) {
+    Array.from(sel.options).forEach(o => { if (T.modes[o.value]) o.textContent = T.modes[o.value]; });
+    sel.value = state.dh_tsep_mode || "auto";
+  }
+  if (stepsHost) {
+    stepsHost.innerHTML = `<strong class="block text-xs text-sky-300 mb-1.5">${T.stepsTitle}</strong>` +
+      `<ol class="space-y-1.5 text-slate-300">${T.steps.map(s => `<li>${s}</li>`).join("")}</ol>` +
+      `<p class="mt-2 p-2 rounded bg-slate-950/60 border border-slate-800 text-slate-400">${T.modeNote[mode]}</p>`;
+  }
+  if (!host) return;
+
+  const W = "#94a3b8", HEAT = "#fb923c", SENSE = "#38bdf8", MEAS = "#34d399", DUT = "#f472b6", TXT = "#e2e8f0", MUTED = "#94a3b8";
+  const gnd = (x, y) => `<path d="M${x},${y} V${y + 8} M${x - 9},${y + 8} H${x + 9} M${x - 6},${y + 12} H${x + 6} M${x - 3},${y + 16} H${x + 3}" stroke="#64748b" stroke-width="1.6" fill="none"/>`;
+  const dot = (x, y, c = W) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/>`;
+  const t = (x, y, s, c = TXT, size = 10.5, anchor = "start", weight = "normal") =>
+    `<text x="${x}" y="${y}" fill="${c}" font-size="${size}" text-anchor="${anchor}" font-weight="${weight}">${s}</text>`;
+  const isLd = mode === "ldmos_vsd", isVgs = mode === "gan_vgs", isRds = mode === "gan_rds";
+
+  // Current source symbol (circle + arrow); dir = 1 arrow down, -1 arrow up
+  const isrc = (x, y, dir, c) => `<circle cx="${x}" cy="${y}" r="14" fill="#082f49" stroke="${c}" stroke-width="1.8"/>` +
+    `<path d="M${x},${y - 8 * dir} V${y + 7 * dir}" stroke="${c}" stroke-width="1.8"/>` +
+    `<path d="M${x - 4.5},${y + 3 * dir} L${x},${y + 9 * dir} L${x + 4.5},${y + 3 * dir}" fill="none" stroke="${c}" stroke-width="1.8"/>`;
+
+  let s = "";
+  // ---------- Heating loop ----------
+  s += `<g stroke="${HEAT}" stroke-width="2.2" fill="none">
+    <path d="M50,152 V60 H110"/><path d="M150,60 H190"/><path d="M230,60 H330 V150 H313"/>
+    <path d="M50,188 V300"/>
+  </g>`;
+  s += `<circle cx="50" cy="170" r="18" fill="#431407" stroke="${HEAT}" stroke-width="2"/>` + t(50, 166, "+", "#fdba74", 12, "middle", "bold") + t(50, 182, "−", "#fdba74", 12, "middle", "bold");
+  s += gnd(50, 300);
+  s += t(74, 240, T.vds, "#fdba74", 10.5) + t(74, 254, "28–50 V", MUTED, 10);
+  // S1
+  s += dot(110, 60, HEAT) + dot(150, 60, HEAT) + `<line x1="112" y1="58" x2="146" y2="44" stroke="${HEAT}" stroke-width="2.2"/>`;
+  s += t(130, 34, T.s1, "#fde68a", 10.5, "middle", "bold");
+  // Shunt
+  s += `<rect x="190" y="52" width="40" height="16" rx="2" fill="#1e293b" stroke="${HEAT}" stroke-width="1.8"/>`;
+  s += t(210, 86, T.rsh, "#fdba74", 10, "middle") + t(210, 100, T.ph, "#fed7aa", 10, "middle", "bold");
+
+  // ---------- DUT symbol ----------
+  // Drain lead is the heating path above; channel + gate + source:
+  if (isLd) {
+    s += `<g stroke="${DUT}" stroke-width="2.4"><path d="M310,142 V158 M310,172 V188 M310,202 V218"/></g>`;
+    s += `<path d="M313,180 H330 V210" stroke="${DUT}" stroke-width="2" fill="none"/>`;
+    s += `<path d="M314,180 l7,-4 v8 z" fill="${DUT}"/>`;
+  } else {
+    s += `<path d="M310,142 V218" stroke="${DUT}" stroke-width="2.4"/>`;
+  }
+  s += `<path d="M300,145 V215" stroke="${DUT}" stroke-width="2.4"/>`;
+  s += `<path d="M313,210 H330 V268" stroke="${W}" stroke-width="2.2" fill="none"/>`;
+  s += `<path d="M262,180 H300" stroke="${W}" stroke-width="2.2"/>`;
+  s += t(338, 132, "D", TXT, 11, "start", "bold") + t(338, 232, "S", TXT, 11, "start", "bold") + t(292, 172, "G", TXT, 11, "end", "bold");
+  s += t(280, 124, T.dut[mode], "#f9a8d4", 11, "end", "bold");
+
+  // Body diode (LDMOS) S -> D
+  if (isLd) {
+    s += `<path d="M330,130 H372 V172 M372,190 V240 H330" stroke="${DUT}" stroke-width="2" fill="none"/>`;
+    s += `<path d="M364,190 L380,190 L372,173 Z" fill="${DUT}"/><path d="M363,172 H381" stroke="${DUT}" stroke-width="2.2"/>`;
+    s += dot(330, 130, DUT) + dot(330, 240, DUT);
+    s += t(386, 186, T.bodyDiode, "#f9a8d4", 10.5) + t(386, 200, "VSD ≈ −2 mV/°C", MUTED, 10);
+  } else {
+    s += t(386, 186, T.noBody, MUTED, 10);
+  }
+  // Gate Schottky diode (GaN) G -> S
+  if (!isLd) {
+    const gc = isVgs ? DUT : "#64748b";
+    s += `<path d="M275,180 V196 M275,211 V250 H330" stroke="${gc}" stroke-width="2" fill="none"/>`;
+    s += `<path d="M267,196 L283,196 L275,211 Z" fill="${gc}"/><path d="M266,211 H284" stroke="${gc}" stroke-width="2.2"/>`;
+    s += dot(275, 180, gc) + dot(330, 250, gc);
+    s += t(262, 232, T.gateDiode, isVgs ? "#f9a8d4" : MUTED, 10, "end");
+  }
+
+  // ---------- Gate drive: S2 SPDT ----------
+  s += dot(262, 180) + `<circle cx="240" cy="165" r="2.8" fill="none" stroke="${HEAT}" stroke-width="1.6"/><circle cx="240" cy="195" r="2.8" fill="none" stroke="${SENSE}" stroke-width="1.6"/>`;
+  s += `<line x1="262" y1="180" x2="243" y2="166" stroke="${HEAT}" stroke-width="2"/>`;
+  s += `<line x1="262" y1="180" x2="243" y2="194" stroke="${SENSE}" stroke-width="2" stroke-dasharray="4,3"/>`;
+  s += t(262, 150, "S2", TXT, 10.5, "middle", "bold");
+  s += `<rect x="100" y="154" width="136" height="22" rx="4" fill="#431407" stroke="${HEAT}" stroke-width="1.4"/>` + t(168, 169, T.gHeat, "#fdba74", 10, "middle");
+  s += `<rect x="100" y="184" width="136" height="22" rx="4" fill="#082f49" stroke="${SENSE}" stroke-width="1.4"/>` + t(168, 199, T.gMeas[mode], "#7dd3fc", 10, "middle");
+
+  // ---------- Drain sense current source (LDMOS VSD / GaN RDS) ----------
+  if (isLd || isRds) {
+    s += `<path d="M330,85 H430 V101 M430,129 V140" stroke="${SENSE}" stroke-width="2" fill="none"/>` + dot(330, 85, SENSE);
+    s += isrc(430, 115, isLd ? 1 : -1, SENSE);
+    s += t(430, 154, T.rail[mode], "#7dd3fc", 10.5, "middle", "bold");
+    s += t(410, 112, T.im[mode], "#7dd3fc", 10, "end");
+    if (isRds) s += t(430, 168, "VDS ≈ 0.5–1 V", MUTED, 10, "middle");
+  }
+
+  // ---------- Flange / cold plate ----------
+  s += `<rect x="226" y="268" width="250" height="20" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>`;
+  s += t(340, 282, T.flange, "#cbd5e1", 10, "middle");
+  s += gnd(330, 288);
+  s += `<circle cx="462" cy="278" r="4" fill="#fbbf24"/>` + t(470, 304, T.tc, "#fde68a", 10, "middle");
+
+  // ---------- Kelvin sense + differential amp + ADC ----------
+  const posFrom = isVgs ? "M288,180 V72 H470 V165 H500" : "M330,72 H470 V165 H500";
+  s += `<g stroke="${MEAS}" stroke-width="1.6" stroke-dasharray="4,3" fill="none"><path d="${posFrom}"/><path d="M330,258 H480 V195 H500"/></g>`;
+  s += dot(isVgs ? 288 : 330, isVgs ? 180 : 72, MEAS) + dot(330, 258, MEAS);
+  s += t(500, 62, T.kelvin, "#6ee7b7", 10, "middle");
+  s += `<path d="M500,150 V210 L546,180 Z" fill="#052e16" stroke="${MEAS}" stroke-width="1.8"/>`;
+  s += t(507, 169, "+", "#6ee7b7", 12, "start", "bold") + t(507, 199, "−", "#6ee7b7", 12, "start", "bold");
+  s += `<path d="M546,180 H560" stroke="${MEAS}" stroke-width="1.8"/>`;
+  s += `<rect x="560" y="162" width="62" height="36" rx="4" fill="#052e16" stroke="${MEAS}" stroke-width="1.6"/>`;
+  s += t(591, 177, "ADC", "#6ee7b7", 10.5, "middle", "bold") + t(591, 191, "V(t)", "#d1fae5", 10, "middle");
+  s += t(523, 226, T.amp[mode], "#6ee7b7", 10.5, "middle", "bold");
+
+  // ---------- Timing diagram ----------
+  const x0 = 660, xOn = 690, xOff = 790, x1 = 890;
+  s += `<line x1="640" y1="20" x2="640" y2="330" stroke="#334155" stroke-width="1"/>`;
+  s += t(x0, 24, T.timingTitle, "#cbd5e1", 10.5, "start", "bold");
+  // Row 1: P(t)
+  s += t(x0, 44, "P(t)", HEAT, 10.5, "start", "bold");
+  s += `<path d="M${x0},78 H${xOn} V54 H${xOff} V78 H${x1}" stroke="${HEAT}" stroke-width="2" fill="none"/>` + t((xOn + xOff) / 2, 70, "PH", "#fdba74", 10.5, "middle", "bold");
+  // Row 2: S2 / S1 state
+  s += `<rect x="${xOn}" y="90" width="${xOff - xOn}" height="18" rx="3" fill="#431407" stroke="${HEAT}"/>` + t((xOn + xOff) / 2, 103, T.heat, "#fdba74", 10, "middle");
+  s += `<rect x="${xOff}" y="90" width="${x1 - xOff}" height="18" rx="3" fill="#082f49" stroke="${SENSE}"/>` + t((xOff + x1) / 2, 103, T.meas, "#7dd3fc", 10, "middle");
+  s += `<rect x="${x0}" y="90" width="${xOn - x0}" height="18" rx="3" fill="#082f49" stroke="${SENSE}"/>`;
+  // Row 3: TSEP voltage
+  const neg = !isRds; // VSD / VGS fall with temperature; RDS(on) rises
+  const vCold = neg ? 136 : 178, vHot = neg ? 178 : 136;
+  s += t(x0, 128, T.vRow[mode], MEAS, 10.5, "start", "bold");
+  let vPath = `M${x0},${vCold} H${xOn}`;
+  s += `<path d="${vPath}" stroke="${MEAS}" stroke-width="2" fill="none"/>`;
+  s += `<path d="M${xOn},${vCold} L${xOff},${vHot}" stroke="#475569" stroke-width="1.4" stroke-dasharray="3,3" fill="none"/>`;
+  const td = 12;
+  s += `<rect x="${xOff}" y="122" width="${td}" height="64" fill="#334155" opacity="0.6"/>`;
+  let cool = "";
+  for (let x = xOff + td; x <= x1; x += 4) {
+    const y = vCold + (vHot - vCold) * Math.exp(-(x - xOff) / 28);
+    cool += (cool ? " L" : "M") + `${x},${y.toFixed(1)}`;
+  }
+  s += `<path d="${cool}" stroke="${MEAS}" stroke-width="2.2" fill="none"/>`;
+  const yTd = vCold + (vHot - vCold) * Math.exp(-td / 28);
+  s += `<path d="M${xOff + td},${yTd.toFixed(1)} L${xOff},${vHot}" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="2,2"/>`;
+  s += t(xOff + 18, 198, T.td, "#fde68a", 10);
+  // Row 4: Tj(t)
+  s += t(x0, 222, T.tjRow, "#fda4af", 10.5, "start", "bold");
+  const tC = 292, tPk = 242;
+  let tj = `M${x0},${tC} H${xOn}`;
+  for (let x = xOn; x <= xOff; x += 4) tj += ` L${x},${(tC - (tC - tPk) * (1 - Math.exp(-(x - xOn) / 30))).toFixed(1)}`;
+  const tAtOff = tC - (tC - tPk) * (1 - Math.exp(-(xOff - xOn) / 30));
+  for (let x = xOff; x <= x1; x += 4) tj += ` L${x},${(tC - (tC - tAtOff) * Math.exp(-(x - xOff) / 28)).toFixed(1)}`;
+  s += `<path d="${tj}" stroke="#fb7185" stroke-width="2" fill="none"/>`;
+  s += t(x1, 238, T.zth, "#fda4af", 10, "end");
+  s += t(x0, 306, "T_C", MUTED, 10);
+  // Axis + t0 marker
+  s += `<line x1="${x0}" y1="312" x2="${x1}" y2="312" stroke="#64748b" stroke-width="1.2"/>` + t(x1, 326, "t", MUTED, 10.5, "end");
+  s += `<line x1="${xOff}" y1="40" x2="${xOff}" y2="312" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" opacity="0.7"/>`;
+  s += t(xOff, 326, T.t0, "#e2e8f0", 10, "middle");
+
+  host.innerHTML = `<div style="min-width:780px"><svg viewBox="0 0 900 340" width="100%" role="img" aria-label="${zh ? "電氣法 TSEP 熱阻量測電路與時序圖" : "Electrical TSEP thermal-resistance measurement circuit and timing"}" style="font-family:system-ui,sans-serif">${s}</svg></div>` +
+    `<p class="text-[10px] text-slate-500 px-1 pt-1">⚠️ ${T.caption}</p>`;
+}
+
 function drawDohertyRthCircuits(r, zh) {
   const cauerHost = document.getElementById("dhRthCauerSvg");
   if (cauerHost) {
@@ -9180,82 +9410,7 @@ function drawDohertyRthCircuits(r, zh) {
 </svg>`;
   }
 
-  const testHost = document.getElementById("dhRthTestCktSvg");
-  if (testHost) {
-    const dutName = r.isGan
-      ? (zh ? "GaN HEMT 待測物" : "GaN HEMT DUT")
-      : (zh ? "Si LDMOS 待測物" : "Si LDMOS DUT");
-    const tsepLbl = r.isGan
-      ? (zh ? "TSEP: 閘極 VGS / RDS(on)" : "TSEP: Gate VGS / RDS(on)")
-      : (zh ? "TSEP: 體二極體 VSD" : "TSEP: Body Diode VSD");
-    const heatLbl = zh ? "DC 加熱源 (IH, VDS)" : "DC Heat Source (IH, VDS)";
-    const senseLbl = zh ? "小感測電流 IS (1–10 mA)" : "Sense Current IS (1–10 mA)";
-    const swLbl = zh ? "高速開關 (10–50 µs)" : "Fast SW (10–50 µs)";
-    const adcLbl = zh ? "高速 ADC / 示波器" : "Fast ADC / Scope";
-    const stepLbl = zh
-      ? "① 控溫校正 K (mV/°C)  →  ② SW 導通加熱 PH  →  ③ SW 關斷，量冷卻 ΔV(t) 得 Zth(t)"
-      : "① Calibrate K (mV/°C)  →  ② SW ON: Heat PH  →  ③ SW OFF: Capture cooling ΔV(t) → Zth(t)";
-
-    testHost.innerHTML = `
-<svg viewBox="0 0 460 215" width="100%" role="img" aria-label="${zh ? "電氣法 Rth 量測電路圖" : "Electrical Rth TSEP test circuit schematic"}" style="font-family:system-ui,sans-serif">
-  <!-- Wires -->
-  <g stroke="#94a3b8" stroke-width="1.4" fill="none">
-    <!-- Heat source to switch to node A -->
-    <path d="M116,44 H140 M182,44 H222 V72"/>
-    <!-- Sense source to node A -->
-    <path d="M116,104 H222 V72"/>
-    <!-- Node A to DUT to GND -->
-    <path d="M222,126 V142"/>
-    <!-- Return rail -->
-    <path d="M62,62 V142 H368"/>
-    <path d="M62,122 V142"/>
-    <!-- Kelvin sense lines to ADC -->
-    <path d="M222,72 H308" stroke="#38bdf8" stroke-dasharray="3,2"/>
-    <path d="M222,132 H308 V116" stroke="#38bdf8" stroke-dasharray="3,2"/>
-  </g>
-  <!-- Ground symbol -->
-  <g stroke="#64748b" stroke-width="1.4" fill="none">
-    <path d="M222,142 V150 M213,150 H231 M216,154 H228 M219,158 H225"/>
-  </g>
-
-  <!-- Heating source block -->
-  <rect x="12" y="24" width="104" height="38" rx="5" fill="#431407" stroke="#fb923c" stroke-width="1.4"/>
-  <text x="64" y="40" fill="#fdba74" font-size="9" font-weight="bold" text-anchor="middle">${heatLbl}</text>
-  <text x="64" y="54" fill="#fed7aa" font-size="8.5" text-anchor="middle">PH = VDS × IDS</text>
-
-  <!-- Fast electronic switch -->
-  <circle cx="140" cy="44" r="3" fill="#fbbf24"/>
-  <circle cx="182" cy="44" r="3" fill="#fbbf24"/>
-  <line x1="142" y1="42" x2="178" y2="28" stroke="#fbbf24" stroke-width="2"/>
-  <text x="161" y="18" fill="#fde68a" font-size="8.5" font-weight="bold" text-anchor="middle">${swLbl}</text>
-
-  <!-- Tiny sense current source block -->
-  <rect x="12" y="84" width="104" height="38" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.4"/>
-  <text x="64" y="100" fill="#7dd3fc" font-size="8.8" font-weight="bold" text-anchor="middle">${senseLbl}</text>
-  <text x="64" y="114" fill="#bae6fd" font-size="8.2" text-anchor="middle">${zh ? "常時導通・不自熱" : "Always on · No heat"}</text>
-
-  <!-- Node A dot -->
-  <circle cx="222" cy="72" r="3.5" fill="#38bdf8"/>
-
-  <!-- DUT box with diode/channel symbol -->
-  <rect x="184" y="78" width="76" height="48" rx="6" fill="#1e293b" stroke="#f472b6" stroke-width="1.6"/>
-  <text x="222" y="95" fill="#f9a8d4" font-size="9" font-weight="bold" text-anchor="middle">${dutName}</text>
-  <text x="222" y="109" fill="#cbd5e1" font-size="8" text-anchor="middle">${tsepLbl}</text>
-  <text x="222" y="121" fill="#fbbf24" font-size="7.8" text-anchor="middle">Tj(t) → ΔV(t)</text>
-
-  <!-- Fast ADC / Scope block -->
-  <rect x="308" y="46" width="140" height="72" rx="6" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
-  <text x="378" y="63" fill="#6ee7b7" font-size="9.5" font-weight="bold" text-anchor="middle">${adcLbl}</text>
-  <text x="378" y="81" fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">ΔTj(t) = K · ΔV(t)</text>
-  <text x="378" y="98" fill="#38bdf8" font-size="9.5" font-weight="bold" text-anchor="middle">Zth(t) = ΔTj(t) / PH</text>
-  <text x="378" y="111" fill="#94a3b8" font-size="7.8" text-anchor="middle">K ≈ −1.5 to −2.5 mV/°C</text>
-
-  <!-- Bottom workflow bar -->
-  <rect x="10" y="164" width="440" height="44" rx="5" fill="#0f172a" stroke="#334155"/>
-  <text x="230" y="182" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">${stepLbl}</text>
-  <text x="230" y="198" fill="#fbbf24" font-size="8.3" text-anchor="middle">${zh ? "JESD51-14：量「塗膏」與「乾片」兩次 → 分岔點即 Rth,jc；ATE 量產以 10–100 ms 單脈衝快篩空洞" : "JESD51-14: run greased & dry → divergence = Rth,jc | ATE screen: 10–100 ms pulse catches voids"}</text>
-</svg>`;
-  }
+  drawDohertyTsepCircuit(r.isGan, zh);
 }
 
 function drawDohertyRthPanel(m, p, zh) {
@@ -9337,6 +9492,7 @@ function drawDohertyRthPanel(m, p, zh) {
 function initDohertyRthPanel() {
   const bind = (id, evt, fn) => { const el = document.getElementById(id); if (el && el.addEventListener) el.addEventListener(evt, fn); };
   bind("selDhDieAttach", "change", e => { state.dh_rth_da = e.target.value; drawDohertySimulator(); });
+  bind("selDhTsepMode", "change", e => { state.dh_tsep_mode = e.target.value; drawDohertySimulator(); });
   bind("selDhFlange", "change", e => { state.dh_rth_flange = e.target.value; drawDohertySimulator(); });
   bind("selDhTim", "change", e => { state.dh_rth_tim = e.target.value; drawDohertySimulator(); });
   bind("sliderDhVoid", "input", e => { state.dh_rth_void = parseFloat(e.target.value); drawDohertySimulator(); });
