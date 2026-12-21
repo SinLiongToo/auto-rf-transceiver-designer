@@ -129,6 +129,7 @@ const i18nData = {
     dhRthStackTitle: "封裝組裝散熱堆疊與分層熱阻 (Thermal Stackup)",
     dhRthZthTitle: "暫態熱阻抗 Zth(t) 與 JESD51-14 雙介面分岔點",
     dhRthCktThermalTitle: "熱路等效電路：Cauer RC 網路與公式 Tj = Ths + Pdiss × ΣRth",
+    dhRthVideoTitle: "🎬 講解影片：PA 熱阻 Rth、組裝與電氣法 (TSEP) 量測",
     dhRthCktTestTitle: "電氣法 Rth 量測電路：加熱 / 感測切換與 Zth(t) = K·ΔV(t) / PH",
     polarTitle: "天線極化物理與圓極化波束動畫 (Antenna Polarization & 3D Wave Simulator)",
     polarSubtitle: "空間正交天線與 90° 相位延遲激發空間旋轉螺旋電磁波 (RHCP/LHCP)，展示飛行器姿態翻滾下之極化不匹配消除",
@@ -413,6 +414,7 @@ const i18nData = {
     dhRthStackTitle: "Assembly Thermal Stackup & Layer Rth Breakdown",
     dhRthZthTitle: "Transient Zth(t) & JESD51-14 Dual-Interface Divergence",
     dhRthCktThermalTitle: "Electro-Thermal Equivalent Circuit: Cauer RC & Tj = Ths + Pdiss × ΣRth",
+    dhRthVideoTitle: "🎬 Explainer Video: PA Thermal Resistance Rth, Assembly & Electrical (TSEP) Test",
     dhRthCktTestTitle: "Electrical Rth (TSEP) Test Circuit: Heat/Sense Switch & Zth(t) = K·ΔV(t)/PH",
     polarTitle: "Antenna Polarization Physics & 3D Helical Wave Simulator",
     polarSubtitle: "Superposition of orthogonal Ex/Ey with 90° phase delay generating 3D circular polarization (RHCP/LHCP) and eliminating aircraft tilt mismatch",
@@ -9421,6 +9423,31 @@ function drawDohertyRthCircuits(r, zh) {
   }
 
   drawDohertyTsepCircuit(r.isGan, zh);
+  drawDohertyRthVideo(zh);
+}
+
+const DH_RTH_VIDEOS = {
+  zh: { src: "videos/pa_rth_assembly.mp4", label: "中文版 (4:19)" },
+  en: { src: "videos/pa_rth_assembly_en.mp4", label: "English (3:31)" }
+};
+const DH_RTH_VIDEO_REPO = "https://github.com/SinLiongToo/auto-rf-transceiver-designer/tree/main/";
+
+function drawDohertyRthVideo(zh) {
+  const video = document.getElementById("dhRthVideo");
+  const links = document.getElementById("dhRthVideoLinks");
+  const cur = zh ? DH_RTH_VIDEOS.zh : DH_RTH_VIDEOS.en;
+  // Only swap the source when the language changes, so redraws don't interrupt playback.
+  if (video && video.getAttribute && video.getAttribute("src") !== cur.src) {
+    video.setAttribute("src", cur.src);
+    if (video.load) video.load();
+  }
+  if (links) {
+    const a = (href, txt) => `<a href="${href}" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 underline">${txt}</a>`;
+    links.innerHTML =
+      a(DH_RTH_VIDEOS.zh.src, DH_RTH_VIDEOS.zh.label) +
+      a(DH_RTH_VIDEOS.en.src, DH_RTH_VIDEOS.en.label) +
+      a(DH_RTH_VIDEO_REPO + (zh ? "video_rth_pa" : "video_rth_pa_en"), zh ? "投影片與字幕 (GitHub)" : "Slides & subtitles (GitHub)");
+  }
 }
 
 function drawDohertyRthPanel(m, p, zh) {
